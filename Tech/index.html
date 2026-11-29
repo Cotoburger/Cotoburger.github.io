@@ -230,11 +230,24 @@
           if (el.parentElement && el.parentElement.closest(".lesson-card, .lesson-card-full")) return false;
           return true;
         });
+
+        let needsReplay = false;
         cards.forEach((el, i) => {
-          if (el.dataset.appearSet) return;
+          const delay = (i * CARD_APPEAR_STEP).toFixed(2);
+          if (el.dataset.appearSet === "1" && el.dataset.appearDelay !== delay) needsReplay = true;
+        });
+
+        if (needsReplay) {
+          cards.forEach((el) => { el.style.animation = "none"; el.dataset.appearSet = ""; el.dataset.appearDelay = ""; });
+          void document.body.offsetHeight;
+        }
+
+        cards.forEach((el, i) => {
+          if (el.dataset.appearSet === "1") return;
           const delay = (i * CARD_APPEAR_STEP).toFixed(2);
           el.style.animation = `cardFadeIn 0.35s ease-out ${delay}s both`;
           el.dataset.appearSet = "1";
+          el.dataset.appearDelay = delay;
         });
       }
       applyCardAppearStagger();
@@ -246,6 +259,7 @@
         allCards.forEach((el) => {
           el.style.animation = "none";
           el.dataset.appearSet = "";
+          el.dataset.appearDelay = "";
         });
         void document.body.offsetHeight;
         const topLevel = allCards.filter((el) => !(el.parentElement && el.parentElement.closest(".lesson-card, .lesson-card-full")));
@@ -253,6 +267,7 @@
           const delay = (i * CARD_APPEAR_STEP).toFixed(2);
           el.style.animation = `cardFadeIn 0.35s ease-out ${delay}s both`;
           el.dataset.appearSet = "1";
+          el.dataset.appearDelay = delay;
         });
         const nested = allCards.filter((el) => el.parentElement && el.parentElement.closest(".lesson-card, .lesson-card-full"));
         const groups = new Map();
