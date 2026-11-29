@@ -225,7 +225,8 @@
         });
         cards.forEach((el, i) => {
           if (el.dataset.appearSet) return;
-          el.style.setProperty("--card-appear-delay", `${(i * CARD_APPEAR_STEP).toFixed(2)}s`);
+          const delay = (i * CARD_APPEAR_STEP).toFixed(2);
+          el.style.animation = `cardFadeIn 0.35s ease-out ${delay}s both`;
           el.dataset.appearSet = "1";
         });
       }
@@ -636,6 +637,8 @@
           const container = document.getElementById("todayLessonsContainer");
           if (!container) return;
           container.innerHTML = `<div class="lesson-card no-lessons-today"><div class="no-lessons-message-text">${escapeHtml(text)}</div></div>`;
+          const c = container.querySelector(".lesson-card");
+          if (c) c.style.animation = "cardFadeIn 0.35s ease-out 0s both";
           lastTodayLessonsRenderKey = "";
         }
 
@@ -790,6 +793,8 @@
 
           if (!lessonsToShow.length) {
             container.innerHTML = `<div class="lesson-card no-lessons-today"><div class="no-lessons-message-text">${todayLessons.length ? "На сегодня пар больше нет" : "Сегодня пар нет"}</div></div>`;
+            const c = container.querySelector(".lesson-card");
+            if (c) c.style.animation = "cardFadeIn 0.35s ease-out 0s both";
             return;
           }
 
@@ -817,7 +822,8 @@
             const subTag = l.sub ? ` · ${l.sub} подгр.` : "";
             const card = document.createElement("div");
             card.className = "lesson-card today-lesson-card" + (!isFuture && idx === 0 ? " today-lesson-card-active" : "");
-            card.style.setProperty("--card-appear-delay", `${((isFuture ? 1 : 0) + idx) * CARD_APPEAR_STEP}s`);
+            const delay = (((isFuture ? 1 : 0) + idx) * CARD_APPEAR_STEP).toFixed(2);
+            card.style.animation = `cardFadeIn 0.35s ease-out ${delay}s both`;
             card.innerHTML = `
               <div class="today-lesson-top">
                 <span class="today-lesson-badge">${badge}${subTag}</span>
