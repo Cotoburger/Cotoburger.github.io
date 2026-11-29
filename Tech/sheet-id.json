@@ -1,4 +1,22 @@
 {
-  "id": "1P0odQwe1My_FNyTnU9OaHAH56UsVLwGz",
-  "updatedAt": "2026-11-18T06:12:47+00:00"
+  "id": "10WykDP6c7zGzugMNVnBzdsu96sdUH3rX",
+  "ids": [
+    "1kQYyGbVmPonSneglFKSe7m5WQXFmwS-s",
+    "10WykDP6c7zGzugMNVnBzdsu96sdUH3rX"
+  ],
+  "sheets": [
+    {
+      "id": "1kQYyGbVmPonSneglFKSe7m5WQXFmwS-s",
+      "label": "23-28 ноября 2026 Внесены изменения от 27 ноября",
+      "from": "2026-11-23",
+      "to": "2026-11-28"
+    },
+    {
+      "id": "10WykDP6c7zGzugMNVnBzdsu96sdUH3rX",
+      "label": "30 ноября - 05 декабря 2026",
+      "from": "2026-11-30",
+      "to": "2026-12-05"
+    }
+  ],
+  "updatedAt": "2026-11-30T00:00:00+00:00"
 }

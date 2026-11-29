@@ -176,17 +176,56 @@ def build_hints(rows, merges):
     return sorted(hints)
 
 
+def _sheet_ids_from_config():
+    data = json.load(open(SHEET_ID_PATH, encoding="utf-8"))
+    ids = data.get("ids")
+    if isinstance(ids, list):
+        out = []
+        for v in ids:
+            if isinstance(v, str) and v.strip():
+                out.append(v.strip())
+        if out:
+            # сохраняем порядок, убираем дубли
+            seen = set()
+            uniq = []
+            for v in out:
+                if v not in seen:
+                    seen.add(v)
+                    uniq.append(v)
+            return uniq
+    sheet_id = data.get("id")
+    if isinstance(sheet_id, str) and sheet_id.strip():
+        return [sheet_id.strip()]
+    raise RuntimeError("sheet-id.json: не найден id/ids")
+
+
 def main():
     if SHEET_FILE:
         data = open(SHEET_FILE, "rb").read()
+        rows, merges = load_grid(data)
+        hints = build_hints(rows, merges)
         source = os.path.basename(SHEET_FILE)
     else:
-        sheet_id = json.load(open(SHEET_ID_PATH, encoding="utf-8"))["id"]
-        data = download(sheet_id)
-        source = sheet_id
+        sheet_ids = _sheet_ids_from_config()
+        merged_hints = set()
+        sources = []
+        errors = []
+        for sheet_id in sheet_ids:
+            try:
+                data = download(sheet_id)
+                rows, merges = load_grid(data)
+                hints_part = build_hints(rows, merges)
+                merged_hints.update(hints_part)
+                sources.append(sheet_id)
+                print(f"{sheet_id}: {len(hints_part)} подсказок")
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"{sheet_id}: {e}")
+                print(f"Пропускаю {sheet_id}: {e}")
+        if not sources:
+            raise RuntimeError("Не удалось обработать ни одну таблицу: " + "; ".join(errors))
+        hints = sorted(merged_hints)
+        source = sources[0] if len(sources) == 1 else sources
 
-    rows, merges = load_grid(data)
-    hints = build_hints(rows, merges)
     print(f"Пар только для 1-й подгруппы: {len(hints)}")
 
     old = None

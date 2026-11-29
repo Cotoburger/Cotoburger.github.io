@@ -223,7 +223,7 @@
           (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
           (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
         ];
-        const CACHE_KEY = "koop41-schedule-cache-v5";
+        const CACHE_KEY = "koop41-schedule-cache-v6";
         const SHEET_ID_RE = /^[A-Za-z0-9_-]{20,}$/;
 
         // Одноразовая зачистка мусора от прошлых версий сайта.
@@ -262,21 +262,36 @@
           }
         }
 
-        async function discoverSheetId() {
+        function normalizeSheetIds(data) {
+          const raw = [];
+          if (data && Array.isArray(data.ids)) raw.push(...data.ids);
+          if (data && typeof data.id === "string") raw.push(data.id);
+          const seen = new Set();
+          const ids = [];
+          raw.forEach((v) => {
+            if (typeof v !== "string") return;
+            const id = v.trim();
+            if (!SHEET_ID_RE.test(id) || seen.has(id)) return;
+            seen.add(id);
+            ids.push(id);
+          });
+          return ids;
+        }
+
+        async function discoverSheetIds() {
           const res = await fetch(`sheet-id.json?t=${Date.now()}`, { cache: "no-store" });
           if (!res.ok) throw new Error(`sheet-id.json: HTTP ${res.status}`);
           const data = await res.json();
-          if (!data || !SHEET_ID_RE.test(data.id || "")) {
-            throw new Error("sheet-id.json: некорректный id");
-          }
-          return data.id;
+          const ids = normalizeSheetIds(data);
+          if (!ids.length) throw new Error("sheet-id.json: некорректный id/ids");
+          return ids;
         }
 
-        async function resolveSheetId() {
-          const discovered = await discoverSheetId();
-          if (!discovered) throw new Error("Не удалось получить ID таблицы из sheet-id.json");
-          activeSheetId = discovered;
-          return activeSheetId;
+        async function resolveSheetIds() {
+          const discovered = await discoverSheetIds();
+          if (!discovered.length) throw new Error("Не удалось получить ID таблицы из sheet-id.json");
+          activeSheetId = discovered[0];
+          return discovered;
         }
 
         function parseCsv(text) {
@@ -480,9 +495,108 @@
           return !!byDate[dateKey];
         }
 
+        function mergeScheduleResults(results) {
+          const groupByName = new Map();
+          const byDate = {};
+
+          function ensureGroup(srcG) {
+            if (!srcG || !srcG.name) return null;
+            let canon = groupByName.get(srcG.name);
+            if (!canon) {
+              canon = {
+                key: srcG.key || srcG.name,
+                name: srcG.name,
+                cols: Array.isArray(srcG.cols) ? srcG.cols.slice() : [],
+                subs: { ...(srcG.subs || {}) },
+              };
+              groupByName.set(srcG.name, canon);
+              return canon;
+            }
+            // Достраиваем недостающие подгруппы по позиции, сохраняя канонические индексы столбцов.
+            const srcCols = Array.isArray(srcG.cols) ? srcG.cols : [];
+            const srcSubs = srcG.subs || {};
+            Object.keys(srcSubs).forEach((k) => {
+              const subNum = Number(k);
+              if (!Number.isFinite(subNum) || canon.subs[subNum] != null) return;
+              const srcCol = srcSubs[subNum];
+              const pos = srcCols.indexOf(srcCol);
+              if (pos >= 0 && canon.cols[pos] != null) canon.subs[subNum] = canon.cols[pos];
+            });
+            return canon;
+          }
+
+          function remapLesson(lesson, srcGroupByName) {
+            const cells = {};
+            const srcCells = lesson.cells || {};
+            Object.keys(srcCells).forEach((colStr) => {
+              const col = Number(colStr);
+              const val = srcCells[colStr];
+              if (!val) return;
+              let mapped = false;
+              srcGroupByName.forEach((srcG, name) => {
+                if (mapped) return;
+                const canon = groupByName.get(name);
+                if (!canon) return;
+                const srcCols = Array.isArray(srcG.cols) ? srcG.cols : [];
+                const srcSubs = srcG.subs || {};
+                const canonSubs = canon.subs || {};
+                let subNum = null;
+                Object.keys(srcSubs).forEach((k) => { if (Number(srcSubs[k]) === col) subNum = Number(k); });
+                if (subNum != null && canonSubs[subNum] != null) {
+                  cells[canonSubs[subNum]] = val;
+                  mapped = true;
+                  return;
+                }
+                const pos = srcCols.indexOf(col);
+                if (pos >= 0 && canon.cols[pos] != null) {
+                  cells[canon.cols[pos]] = val;
+                  mapped = true;
+                }
+              });
+              if (!mapped) cells[colStr] = val;
+            });
+            return { ...lesson, cells };
+          }
+
+          results.forEach((result) => {
+            if (!result) return;
+            const srcGroupByName = new Map();
+            (result.groups || []).forEach((g) => {
+              if (g && g.name) srcGroupByName.set(g.name, g);
+              ensureGroup(g);
+            });
+            const srcByDate = result.byDate || {};
+            Object.keys(srcByDate).forEach((dateKey) => {
+              if (!byDate[dateKey]) byDate[dateKey] = [];
+              const dst = byDate[dateKey];
+              const seen = new Set(dst.map((l) => `${l.number}|${l.start}|${l.end}|${JSON.stringify(l.cells || {})}`));
+              (srcByDate[dateKey] || []).forEach((srcLesson) => {
+                const l = remapLesson(srcLesson, srcGroupByName);
+                const sig = `${l.number}|${l.start}|${l.end}|${JSON.stringify(l.cells || {})}`;
+                if (seen.has(sig)) return;
+                seen.add(sig);
+                dst.push(l);
+              });
+            });
+          });
+          Object.keys(byDate).forEach((k) => byDate[k].sort((a, b) => (a.number - b.number) || a.start.localeCompare(b.start)));
+          return { groups: Array.from(groupByName.values()), byDate };
+        }
+
         async function loadSchedule() {
-          const sheetId = await resolveSheetId();
-          const result = await loadScheduleWithId(sheetId);
+          const sheetIds = await resolveSheetIds();
+          const results = [];
+          const errors = [];
+          for (const sheetId of sheetIds) {
+            try {
+              results.push(await loadScheduleWithId(sheetId));
+            } catch (e) {
+              errors.push(e);
+              console.warn("Не удалось загрузить таблицу", sheetId, e);
+            }
+          }
+          if (!results.length) throw errors[0] || new Error("Не удалось загрузить расписание");
+          const result = mergeScheduleResults(results);
           groupsIndex = result.groups;
           scheduleByDate = result.byDate;
           try { localStorage.setItem(CACHE_KEY, JSON.stringify(result)); } catch (e) {}

@@ -32,11 +32,15 @@ jobs:
           import re
           import sys
           import urllib.request
-          from datetime import datetime, timezone
+          from datetime import datetime, timedelta, timezone
 
           PAGE_URL = "https://koop41.ru/schedule"
           OUT_PATH = os.environ.get("OUT_PATH", "Tech/sheet-id.json")
           ID_RE = re.compile(r"/(?:spreadsheets|file)/d/([A-Za-z0-9_-]{20,})")
+          MONTHS = {
+              "января": 1, "февраля": 2, "марта": 3, "апреля": 4, "мая": 5, "июня": 6,
+              "июля": 7, "августа": 8, "сентября": 9, "октября": 10, "ноября": 11, "декабря": 12,
+          }
 
 
           def fetch_page():
@@ -46,42 +50,130 @@ jobs:
               return urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
 
 
-          def find_sheet_id(page):
-              # 1) ссылка, текст которой "Очная форма" (а не "Очно-заочная форма")
+          def norm_text(value):
+              return " ".join(htmllib.unescape(re.sub(r"<[^>]+>", " ", value or "")).split()).strip()
+
+
+          def parse_date_range(label):
+              text = norm_text(label).lower().replace("\u2013", "-").replace("\u2014", "-")
+              year_m = re.search(r"\b(20\d{2})\b", text)
+              year = int(year_m.group(1)) if year_m else None
+              month_matches = list(re.finditer(r"\b(" + "|".join(MONTHS.keys()) + r")\b", text, re.I))
+              day_matches = list(re.finditer(r"\b(\d{1,2})\b", text))
+              if not day_matches or not month_matches or not year:
+                  return None, None
+              days = [int(m.group(1)) for m in day_matches if 1 <= int(m.group(1)) <= 31]
+              if not days:
+                  return None, None
+              first_month = MONTHS[month_matches[0].group(1).lower()]
+              last_month = MONTHS[month_matches[-1].group(1).lower()]
+              if len(days) == 1:
+                  d1 = d2 = days[0]
+              else:
+                  d1, d2 = days[0], days[1]
+              try:
+                  start = datetime(year, first_month, d1).date()
+                  end = datetime(year, last_month, d2).date()
+              except Exception:
+                  return None, None
+              if end < start:
+                  try:
+                      end = datetime(year + 1, last_month, d2).date()
+                  except Exception:
+                      pass
+              return start.isoformat(), end.isoformat()
+
+
+          def find_sheet_entries(page):
+              entries = []
+              seen = set()
+              # Карточки Tilda: ссылка "Очная форма" + описание с датой в том же блоке.
               for m in re.finditer(r'<a\b[^>]*?href="([^"]+)"[^>]*>(.*?)</a>', page, re.S | re.I):
-                  text = " ".join(htmllib.unescape(re.sub(r"<[^>]+>", " ", m.group(2))).split())
-                  if re.search(r"(?<![а-яё])очная\s+форма", text, re.I) and not re.search(r"заочн", text, re.I):
-                      found = ID_RE.search(htmllib.unescape(m.group(1)))
-                      if found:
-                          return found.group(1)
-              # 2) запасной вариант: ближайшая к надписи "Очная форма" ссылка на таблицу/файл
+                  text = norm_text(m.group(2))
+                  if not re.search(r"(?<![а-яё])очная\s+форма", text, re.I) or re.search(r"заочн", text, re.I):
+                      continue
+                  found = ID_RE.search(htmllib.unescape(m.group(1)))
+                  if not found:
+                      continue
+                  sheet_id = found.group(1)
+                  if sheet_id in seen:
+                      continue
+                  seen.add(sheet_id)
+                  tail = page[m.end(): m.end() + 1200]
+                  label_m = re.search(r'<div[^>]*class="[^"]*t-card__descr[^"]*"[^>]*>(.*?)</div>', tail, re.S | re.I)
+                  label = norm_text(label_m.group(1)) if label_m else ""
+                  date_from, date_to = parse_date_range(label)
+                  entries.append({"id": sheet_id, "label": label, "from": date_from, "to": date_to})
+
+              if entries:
+                  return entries
+
+              # Запасной вариант: старое поведение — ближайшая ссылка на таблицу к надписи.
               labels = [m.start() for m in re.finditer(r"(?<![а-яё])очная\s+форма", page, re.I)]
               ids = [(m.start(), m.group(1)) for m in ID_RE.finditer(page)]
               if labels and ids:
-                  return min(ids, key=lambda p: min(abs(p[0] - l) for l in labels))[1]
-              return None
+                  sheet_id = min(ids, key=lambda p: min(abs(p[0] - l) for l in labels))[1]
+                  return [{"id": sheet_id, "label": "", "from": None, "to": None}]
+              return []
+
+
+          def pick_primary(entries):
+              if not entries:
+                  return None
+              today = (datetime.now(timezone.utc) + timedelta(hours=12)).date()
+              for e in entries:
+                  try:
+                      d1 = datetime.fromisoformat(e["from"]).date() if e.get("from") else None
+                      d2 = datetime.fromisoformat(e["to"]).date() if e.get("to") else None
+                  except Exception:
+                      d1 = d2 = None
+                  if d1 and d2 and d1 <= today <= d2:
+                      return e["id"]
+              upcoming = []
+              for e in entries:
+                  try:
+                      d1 = datetime.fromisoformat(e["from"]).date() if e.get("from") else None
+                  except Exception:
+                      d1 = None
+                  if d1 and d1 >= today:
+                      upcoming.append((d1, e["id"]))
+              if upcoming:
+                  upcoming.sort(key=lambda x: x[0])
+                  return upcoming[0][1]
+              return entries[-1]["id"]
 
 
           page = fetch_page()
-          sheet_id = find_sheet_id(page)
-          if not sheet_id:
+          entries = find_sheet_entries(page)
+          if not entries:
               sys.exit("Не нашёл ссылку 'Очная форма' на koop41.ru/schedule — возможно, изменилась вёрстка страницы")
 
-          old_id = None
+          primary_id = pick_primary(entries)
+          ids = [e["id"] for e in entries]
+
+          old = {}
           if os.path.exists(OUT_PATH):
               try:
-                  old_id = json.load(open(OUT_PATH, encoding="utf-8")).get("id")
+                  old = json.load(open(OUT_PATH, encoding="utf-8"))
               except Exception:
-                  pass
+                  old = {}
 
-          if sheet_id == old_id:
-              print("ID не изменился:", sheet_id)
+          old_ids = old.get("ids") or ([old.get("id")] if old.get("id") else [])
+          payload = {
+              "id": primary_id,
+              "ids": ids,
+              "sheets": entries,
+              "updatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+          }
+
+          if ids == old_ids and old.get("id") == primary_id and old.get("sheets") == entries:
+              print("ID не изменились:", ids)
           else:
               os.makedirs(os.path.dirname(OUT_PATH) or ".", exist_ok=True)
               with open(OUT_PATH, "w", encoding="utf-8") as f:
-                  json.dump({"id": sheet_id, "updatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds")}, f, ensure_ascii=False, indent=2)
+                  json.dump(payload, f, ensure_ascii=False, indent=2)
                   f.write("\n")
-              print("Новый ID:", sheet_id, "(был:", old_id, ")")
+              print("Новые ID:", ids, "(был:", old_ids, ") primary:", primary_id)
 
       - uses: actions/setup-python@v5
         with:
