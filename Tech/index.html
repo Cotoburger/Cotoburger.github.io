@@ -214,6 +214,17 @@
       let groupsIndex = [];
       let scheduleByDate = {};
 
+      const CARD_APPEAR_STEP = 0.08;
+      function applyCardAppearStagger(root) {
+        const scope = root && root.querySelectorAll ? root : document;
+        const cards = Array.from(scope.querySelectorAll(".lesson-card, .lesson-card-full")).filter(
+          (el) => !el.closest(".full-schedule-panel")
+        );
+        cards.forEach((el, i) => {
+          el.style.setProperty("--card-appear-delay", `${(i * CARD_APPEAR_STEP).toFixed(2)}s`);
+        });
+      }
+
       // ===== Расписание по группам =====
       // Единственный источник ID — sheet-id.json, который обновляет GitHub Action.
       // Никаких захардкоженных фолбэков: если файла нет или он битый — честно падаем.
@@ -800,7 +811,7 @@
             const subTag = l.sub ? ` · ${l.sub} подгр.` : "";
             const card = document.createElement("div");
             card.className = "lesson-card today-lesson-card" + (!isFuture && idx === 0 ? " today-lesson-card-active" : "");
-            card.style.animationDelay = `${0.35 + (idx + (isFuture ? 1 : 0)) * 0.12}s`;
+            card.style.setProperty("--card-appear-delay", `${((isFuture ? 1 : 0) + idx) * CARD_APPEAR_STEP}s`);
             card.innerHTML = `
               <div class="today-lesson-top">
                 <span class="today-lesson-badge">${badge}${subTag}</span>
@@ -1947,6 +1958,8 @@
               });
           }).catch(() => { if (el) el.textContent = ""; });
       }
+
+      applyCardAppearStagger();
 
       const obs = new IntersectionObserver((es, o) => { es.forEach(e => { if (e.isIntersecting) { updateDeployment(); setInterval(updateDeployment, 600000); o.unobserve(e.target); } }); });
       if (target = document.getElementById("last-deployment")) obs.observe(target);

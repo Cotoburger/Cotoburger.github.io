@@ -254,7 +254,7 @@
   backdrop-filter: blur(1.3rem) saturate(115%);
   -webkit-backdrop-filter: blur(1.3rem) saturate(115%);
   opacity: 0;
-  animation: cardFadeIn 0.35s ease-out forwards;
+  animation: cardFadeIn 0.35s ease-out var(--card-appear-delay, 0s) forwards;
 
   box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
   background: rgba(255, 253, 253, 0.153);
@@ -312,19 +312,16 @@
      margin: 0;
      overflow: hidden;
 }
-.shift-card-1 {
-    animation-delay: 0.15s;
-}
-
-.shift-card-2 {
-    animation-delay: 0.25s;
+.shift-card-1,
+.shift-card-2,
+.birthday-card {
+    animation-delay: var(--card-appear-delay, 0s);
 }
 
 .birthday-card {
     padding: 0;
     margin-bottom: 0;
     overflow: hidden;
-    animation-delay: 0.35s;
 }
 
 #birthday-cards-container {
@@ -337,9 +334,7 @@
     display: none;
 }
 
-#birthday-cards-container .birthday-card:nth-child(2) { animation-delay: 0.45s; }
-#birthday-cards-container .birthday-card:nth-child(3) { animation-delay: 0.55s; }
-#birthday-cards-container .birthday-card:nth-child(n+4) { animation-delay: 0.65s; }
+#birthday-cards-container .birthday-card:nth-child(n) { animation-delay: var(--card-appear-delay, 0s); }
 
 .birthday-card-content {
     position: relative;
@@ -430,16 +425,16 @@ body.night-mode .schedule-header-container {
     height: auto !important;
 }
 
- /* Карточка «Моя группа» — первая (nth-child(1)) в своём контейнере */
+ /* Карточка «Моя группа» */
  .group-picker-card:nth-child(1) {
-      animation-delay: 0.50s;
+      animation-delay: var(--card-appear-delay, 0s);
 }
 
 
  .lesson-card-full {
      margin-top: -3rem;
      opacity: 0;
-     animation: cardFadeIn 0.4s ease-out 0.2s forwards;
+     animation: cardFadeIn 0.35s ease-out var(--card-appear-delay, 0s) forwards;
      padding: 1rem;
      margin-bottom: 0;
      border-radius: 1.4rem;
@@ -1550,7 +1545,7 @@ box-shadow: inset 0 0 0 1px #0000001a;
 .bottom-container .lesson-card-full {
   order: 2;
   margin-top: 0 !important;
-  animation-delay: 0.65s !important;
+  animation-delay: var(--card-appear-delay, 0s);
 }
 
 /* ===================================================
