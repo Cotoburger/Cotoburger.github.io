@@ -204,6 +204,12 @@
           <div class="debug-appearance-label">Эффект</div>
           <div class="debug-appearance-options" id="debugEffectOptions"></div>
         </div>
+        <div class="debug-appearance-section">
+          <div class="debug-appearance-label">Анимация</div>
+          <div class="debug-appearance-options">
+            <button type="button" class="group-pill" id="debugReplayAnimation">Проиграть появление</button>
+          </div>
+        </div>
         <div class="debug-appearance-note">Ничего не сохраняется: после перезагрузки страницы вернётся обычный режим по времени суток.</div>
       </div>
     </div>
@@ -231,6 +237,36 @@
         });
       }
       applyCardAppearStagger();
+
+      function replayCardAppearAnimation() {
+        const allCards = Array.from(document.querySelectorAll(".lesson-card, .lesson-card-full")).filter(
+          (el) => !el.closest(".full-schedule-panel")
+        );
+        allCards.forEach((el) => {
+          el.style.animation = "none";
+          el.dataset.appearSet = "";
+        });
+        void document.body.offsetHeight;
+        const topLevel = allCards.filter((el) => !(el.parentElement && el.parentElement.closest(".lesson-card, .lesson-card-full")));
+        topLevel.forEach((el, i) => {
+          const delay = (i * CARD_APPEAR_STEP).toFixed(2);
+          el.style.animation = `cardFadeIn 0.35s ease-out ${delay}s both`;
+          el.dataset.appearSet = "1";
+        });
+        const nested = allCards.filter((el) => el.parentElement && el.parentElement.closest(".lesson-card, .lesson-card-full"));
+        const groups = new Map();
+        nested.forEach((el) => {
+          const parent = el.parentElement.closest(".lesson-card, .lesson-card-full");
+          if (!groups.has(parent)) groups.set(parent, []);
+          groups.get(parent).push(el);
+        });
+        groups.forEach((items) => {
+          items.forEach((el, i) => {
+            el.style.animation = `cardFadeIn 0.35s ease-out ${(i * CARD_APPEAR_STEP).toFixed(2)}s both`;
+            el.dataset.appearSet = "1";
+          });
+        });
+      }
 
       // ===== Расписание по группам =====
       // Единственный источник ID — sheet-id.json, который обновляет GitHub Action.
@@ -633,10 +669,21 @@
           } catch (e) { return false; }
         }
 
-        function renderLessonsPlaceholder(text) {
+        function renderLessonsPlaceholder(text, opts = {}) {
           const container = document.getElementById("todayLessonsContainer");
           if (!container) return;
-          container.innerHTML = `<div class="lesson-card no-lessons-today"><div class="no-lessons-message-text">${escapeHtml(text)}</div></div>`;
+          const loading = !!(opts && opts.loading);
+          if (loading) {
+            container.innerHTML = `
+              <div class="lesson-card no-lessons-today">
+                <div class="schedule-loading" role="status" aria-live="polite">
+                  <div class="schedule-loading-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                  <div class="no-lessons-message-text">${escapeHtml(text)}</div>
+                </div>
+              </div>`;
+          } else {
+            container.innerHTML = `<div class="lesson-card no-lessons-today"><div class="no-lessons-message-text">${escapeHtml(text)}</div></div>`;
+          }
           const c = container.querySelector(".lesson-card");
           if (c) c.style.animation = "cardFadeIn 0.35s ease-out 0s both";
           lastTodayLessonsRenderKey = "";
@@ -850,7 +897,7 @@
             if (cacheCoversToday) {
               renderTodayLessons();
             } else {
-              renderLessonsPlaceholder("Обновляем расписание…");
+              renderLessonsPlaceholder("Обновляем расписание…", { loading: true });
             }
           }
           showGroupSliderLoading(!hadCache);
@@ -1908,6 +1955,9 @@
         DEBUG_APPEARANCE.effect = pill.dataset.id === "auto" ? null : pill.dataset.id;
         renderDebugAppearanceOptions();
         updateThemeAndBackground();
+      });
+      document.getElementById("debugReplayAnimation")?.addEventListener("click", () => {
+        replayCardAppearAnimation();
       });
       document.getElementById("debugAppearanceClose")?.addEventListener("click", closeDebugAppearancePanel);
 

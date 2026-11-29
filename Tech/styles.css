@@ -1779,6 +1779,35 @@ body.night-mode .today-lesson-badge { background: rgba(255, 255, 255, 0.12); col
 }
 body.night-mode .no-lessons-message-text { color: #eaeaea7a; }
 
+.schedule-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 4.5rem;
+  width: 100%;
+}
+.schedule-loading-dots {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+}
+.schedule-loading-dots span {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  animation: scheduleDotPulse 1s ease-in-out infinite;
+}
+.schedule-loading-dots span:nth-child(2) { animation-delay: 0.15s; }
+.schedule-loading-dots span:nth-child(3) { animation-delay: 0.3s; }
+body.night-mode .schedule-loading-dots span { background: rgba(255, 255, 255, 0.72); }
+@keyframes scheduleDotPulse {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.35; }
+  40% { transform: scale(1); opacity: 1; }
+}
+
 .container.group-schedule-container {
   padding-top: 0 !important;
 }
