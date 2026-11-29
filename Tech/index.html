@@ -221,7 +221,7 @@
       let groupsIndex = [];
       let scheduleByDate = {};
 
-      const CARD_APPEAR_STEP = 0.08;
+      const CARD_APPEAR_STEP = 0.12;
       function applyCardAppearStagger(root) {
         const scope = root && root.querySelectorAll ? root : document;
         const cards = Array.from(scope.querySelectorAll(".lesson-card, .lesson-card-full")).filter((el) => {
