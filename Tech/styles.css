@@ -1788,6 +1788,12 @@ body.night-mode .no-lessons-message-text { color: #eaeaea7a; }
   min-height: 4.5rem;
   width: 100%;
 }
+.schedule-loading .no-lessons-message-text {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
 .schedule-loading-dots {
   display: flex;
   gap: 0.45rem;

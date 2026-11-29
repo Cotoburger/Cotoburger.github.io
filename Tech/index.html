@@ -238,8 +238,20 @@
         });
 
         if (needsReplay) {
-          cards.forEach((el) => { el.style.animation = "none"; el.dataset.appearSet = ""; el.dataset.appearDelay = ""; });
+          cards.forEach((el, i) => {
+            const delay = (i * CARD_APPEAR_STEP).toFixed(2);
+            el.style.animation = "none";
+            el.dataset.appearSet = "1";
+            el.dataset.appearDelay = delay;
+          });
           void document.body.offsetHeight;
+          requestAnimationFrame(() => {
+            cards.forEach((el, i) => {
+              const delay = el.dataset.appearDelay || (i * CARD_APPEAR_STEP).toFixed(2);
+              el.style.animation = `cardFadeIn 0.35s ease-out ${delay}s both`;
+            });
+          });
+          return;
         }
 
         cards.forEach((el, i) => {
