@@ -1709,6 +1709,11 @@ body.night-mode .group-pill.active {
 }
 
 .today-lesson-card { gap: 0.35rem; }
+#todayLessonsContainer .lesson-card {
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
 
 .today-lesson-top {
   display: flex;
