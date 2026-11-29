@@ -713,7 +713,13 @@
             container.innerHTML = `<div class="lesson-card no-lessons-today"><div class="no-lessons-message-text">${escapeHtml(text)}</div></div>`;
           }
           const c = container.querySelector(".lesson-card");
-          if (c) { c.style.animation = "none"; c.style.opacity = "1"; c.style.transform = "none"; }
+          if (c) {
+            const parentCard = container.closest(".lesson-card, .lesson-card-full");
+            const pd = parseFloat(parentCard?.dataset?.appearDelay || "0");
+            const parentAnimating = !!(parentCard?.getAnimations?.().some((a) => a.playState === "running"));
+            const baseDelay = parentAnimating ? pd : 0;
+            c.style.animation = `cardFadeIn 0.35s ease-out ${baseDelay.toFixed(2)}s both`;
+          }
           lastTodayLessonsRenderKey = "";
         }
         window.debugShowScheduleLoading = () => renderLessonsPlaceholder("Обновляем расписание…", { loading: true });
@@ -867,10 +873,15 @@
           if (renderKey === lastTodayLessonsRenderKey) return;
           lastTodayLessonsRenderKey = renderKey;
 
+          const parentCard = container.closest(".lesson-card, .lesson-card-full");
+          const pd = parseFloat(parentCard?.dataset?.appearDelay || "0");
+          const parentAnimating = !!(parentCard?.getAnimations?.().some((a) => a.playState === "running"));
+          const baseDelay = parentAnimating ? pd : 0;
+
           if (!lessonsToShow.length) {
             container.innerHTML = `<div class="lesson-card no-lessons-today"><div class="no-lessons-message-text">${todayLessons.length ? "На сегодня пар больше нет" : "Сегодня пар нет"}</div></div>`;
             const c = container.querySelector(".lesson-card");
-            if (c) { c.style.animation = "none"; c.style.opacity = "1"; c.style.transform = "none"; }
+            if (c) c.style.animation = `cardFadeIn 0.35s ease-out ${baseDelay.toFixed(2)}s both`;
             return;
           }
 
@@ -898,9 +909,8 @@
             const subTag = l.sub ? ` · ${l.sub} подгр.` : "";
             const card = document.createElement("div");
             card.className = "lesson-card today-lesson-card" + (!isFuture && idx === 0 ? " today-lesson-card-active" : "");
-            card.style.animation = "none";
-            card.style.opacity = "1";
-            card.style.transform = "none";
+            const delay = (baseDelay + ((isFuture ? 1 : 0) + idx) * CARD_APPEAR_STEP).toFixed(2);
+            card.style.animation = `cardFadeIn 0.35s ease-out ${delay}s both`;
             card.innerHTML = `
               <div class="today-lesson-top">
                 <span class="today-lesson-badge">${badge}${subTag}</span>
@@ -2004,7 +2014,13 @@
             </div>
           </div>`;
         const c = container.querySelector(".lesson-card");
-        if (c) { c.style.animation = "none"; c.style.opacity = "1"; c.style.transform = "none"; }
+        if (c) {
+          const parentCard = container.closest(".lesson-card, .lesson-card-full");
+          const pd = parseFloat(parentCard?.dataset?.appearDelay || "0");
+          const parentAnimating = !!(parentCard?.getAnimations?.().some((a) => a.playState === "running"));
+          const baseDelay = parentAnimating ? pd : 0;
+          c.style.animation = `cardFadeIn 0.35s ease-out ${baseDelay.toFixed(2)}s both`;
+        }
       });
       document.getElementById("debugAppearanceClose")?.addEventListener("click", closeDebugAppearancePanel);
 
