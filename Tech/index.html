@@ -208,6 +208,7 @@
           <div class="debug-appearance-label">Анимация</div>
           <div class="debug-appearance-options">
             <button type="button" class="group-pill" id="debugReplayAnimation">Проиграть появление</button>
+            <button type="button" class="group-pill" id="debugScheduleLoading">Загрузка расписания</button>
           </div>
         </div>
         <div class="debug-appearance-note">Ничего не сохраняется: после перезагрузки страницы вернётся обычный режим по времени суток.</div>
@@ -688,6 +689,7 @@
           if (c) c.style.animation = "cardFadeIn 0.35s ease-out 0s both";
           lastTodayLessonsRenderKey = "";
         }
+        window.debugShowScheduleLoading = () => renderLessonsPlaceholder("Обновляем расписание…", { loading: true });
 
         function renderGroupSlider(errorMessage) {
           const slider = document.getElementById("groupSlider");
@@ -1958,6 +1960,23 @@
       });
       document.getElementById("debugReplayAnimation")?.addEventListener("click", () => {
         replayCardAppearAnimation();
+      });
+      document.getElementById("debugScheduleLoading")?.addEventListener("click", () => {
+        if (typeof window.debugShowScheduleLoading === "function") {
+          window.debugShowScheduleLoading();
+          return;
+        }
+        const container = document.getElementById("todayLessonsContainer");
+        if (!container) return;
+        container.innerHTML = `
+          <div class="lesson-card no-lessons-today">
+            <div class="schedule-loading" role="status" aria-live="polite">
+              <div class="schedule-loading-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <div class="no-lessons-message-text">Обновляем расписание…</div>
+            </div>
+          </div>`;
+        const c = container.querySelector(".lesson-card");
+        if (c) c.style.animation = "cardFadeIn 0.35s ease-out 0s both";
       });
       document.getElementById("debugAppearanceClose")?.addEventListener("click", closeDebugAppearancePanel);
 
