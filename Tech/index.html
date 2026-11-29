@@ -217,13 +217,19 @@
       const CARD_APPEAR_STEP = 0.08;
       function applyCardAppearStagger(root) {
         const scope = root && root.querySelectorAll ? root : document;
-        const cards = Array.from(scope.querySelectorAll(".lesson-card, .lesson-card-full")).filter(
-          (el) => !el.closest(".full-schedule-panel")
-        );
+        const cards = Array.from(scope.querySelectorAll(".lesson-card, .lesson-card-full")).filter((el) => {
+          if (el.closest(".full-schedule-panel")) return false;
+          // Вложенные карточки (например, пары внутри блока расписания) анимируются отдельно
+          if (el.parentElement && el.parentElement.closest(".lesson-card, .lesson-card-full")) return false;
+          return true;
+        });
         cards.forEach((el, i) => {
+          if (el.dataset.appearSet) return;
           el.style.setProperty("--card-appear-delay", `${(i * CARD_APPEAR_STEP).toFixed(2)}s`);
+          el.dataset.appearSet = "1";
         });
       }
+      applyCardAppearStagger();
 
       // ===== Расписание по группам =====
       // Единственный источник ID — sheet-id.json, который обновляет GitHub Action.
@@ -1247,6 +1253,7 @@
           `;
         }).join("");
         lastBirthdayRenderKey = renderKey;
+        applyCardAppearStagger();
       }
 
       function parseDayMonth(value) {
