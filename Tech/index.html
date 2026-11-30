@@ -844,6 +844,7 @@
 
         let lastTodayLessonsRenderKey = "";
         let selectedDayOffset = 0;
+        let daySlideAnimating = false;
 
         function updateDayPickLabel() {
           const label = document.getElementById("dayPickLabel");
@@ -858,7 +859,7 @@
         }
 
         // Показывает пары на сегодня; если они кончились — ближайший день с парами
-        function renderTodayLessons() {
+        function renderTodayLessons(dir = 0, _phase = "start") {
           const container = document.getElementById("todayLessonsContainer");
           if (!container) return;
           updateDayPickLabel();
@@ -909,12 +910,41 @@
             ? (nowMinutes >= timeToMinutes(lessonsToShow[0].start) ? 1 : 0) : 0;
           const renderKey = `${group.key}|${sub}|${todayKey}|${selectedDayOffset}|${dayOffset}|${firstIsCurrent}|${lessonsToShow.map((l) => `${l.number}:${l.sub}:${l.start}-${l.end}:${l.text}`).join(",")}`;
           if (renderKey === lastTodayLessonsRenderKey) return;
+          if (dir !== 0 && _phase === "start" && !daySlideAnimating && container.children.length) {
+            daySlideAnimating = true;
+            const outClass = dir > 0 ? "day-slide-out-left" : "day-slide-out-right";
+            container.classList.remove("day-slide-in-left", "day-slide-in-right", "day-slide-out-left", "day-slide-out-right");
+            container.classList.add(outClass);
+            let finished = false;
+            const done = () => {
+              if (finished) return;
+              finished = true;
+              clearTimeout(timer);
+              container.removeEventListener("animationend", onEnd);
+              container.classList.remove("day-slide-out-left", "day-slide-out-right");
+              daySlideAnimating = false;
+              renderTodayLessons(dir, "enter");
+            };
+            const onEnd = (e) => { if (e.target === container) done(); };
+            container.addEventListener("animationend", onEnd);
+            const timer = setTimeout(done, 260);
+            return;
+          }
           lastTodayLessonsRenderKey = renderKey;
 
           if (!lessonsToShow.length) {
             const emptyMsg = selectedDayOffset !== 0 ? "В этот день пар нет" : (todayLessons.length ? "На сегодня пар больше нет" : "Сегодня пар нет");
             container.innerHTML = `<div class="lesson-card no-lessons-today"><div class="no-lessons-message-text">${emptyMsg}</div></div>`;
-            applyCardAppearStagger();
+            if (_phase === "enter") {
+              container.querySelectorAll(".lesson-card").forEach((el) => { el.style.animation = "none"; el.style.opacity = "1"; el.style.transform = "none"; });
+            container.querySelectorAll(".next-day-notice").forEach((el) => { el.style.animation = "none"; el.style.opacity = "1"; });
+              const inClass = dir > 0 ? "day-slide-in-right" : "day-slide-in-left";
+              container.classList.remove("day-slide-in-left", "day-slide-in-right");
+              container.classList.add(inClass);
+              container.addEventListener("animationend", (e) => { if (e.target === container) container.classList.remove("day-slide-in-left", "day-slide-in-right"); }, { once: true });
+            } else {
+              applyCardAppearStagger();
+            }
             return;
           }
 
@@ -952,7 +982,16 @@
             `;
             container.appendChild(card);
           });
-          applyCardAppearStagger();
+          if (_phase === "enter") {
+            container.querySelectorAll(".lesson-card").forEach((el) => { el.style.animation = "none"; el.style.opacity = "1"; el.style.transform = "none"; });
+            container.querySelectorAll(".next-day-notice").forEach((el) => { el.style.animation = "none"; el.style.opacity = "1"; });
+            const inClass = dir > 0 ? "day-slide-in-right" : "day-slide-in-left";
+            container.classList.remove("day-slide-in-left", "day-slide-in-right");
+            container.classList.add(inClass);
+            container.addEventListener("animationend", (e) => { if (e.target === container) container.classList.remove("day-slide-in-left", "day-slide-in-right"); }, { once: true });
+          } else {
+            applyCardAppearStagger();
+          }
         }
 
         function showGroupSliderLoading(state) {
@@ -960,13 +999,24 @@
           if (el) el.style.display = state ? "block" : "none";
         }
 
+        document.addEventListener("pointerdown", (e) => {
+          const pill = e.target.closest(".group-pill");
+          if (!pill) return;
+          pill.classList.remove("tap-anim");
+          void pill.offsetWidth;
+          pill.classList.add("tap-anim");
+        });
+        document.addEventListener("animationend", (e) => {
+          if (e.target.classList?.contains("tap-anim")) e.target.classList.remove("tap-anim");
+        });
+
         document.getElementById("dayPickPrev")?.addEventListener("click", () => {
           selectedDayOffset = Math.max(-7, selectedDayOffset - 1);
-          renderTodayLessons();
+          renderTodayLessons(-1);
         });
         document.getElementById("dayPickNext")?.addEventListener("click", () => {
           selectedDayOffset = Math.min(14, selectedDayOffset + 1);
-          renderTodayLessons();
+          renderTodayLessons(1);
         });
 
         async function initGroupSchedule() {
