@@ -799,11 +799,20 @@
           const key = localStorage.getItem(STORAGE_KEY);
           if (!groupsIndex.find((g) => g.key === key)) { el.innerHTML = ""; return; }
           const current = getSelectedSub(key);
+          const existing = Array.from(el.querySelectorAll(".group-pill[data-sub]"));
+          if (existing.length === 2) {
+            existing.forEach((btn) => {
+              const n = Number(btn.dataset.sub);
+              btn.classList.toggle("active", n === current);
+            });
+            return;
+          }
           el.innerHTML = "";
           [[1, "Подгруппа 1"], [2, "Подгруппа 2"]].forEach(([n, label]) => {
             const b = document.createElement("button");
             b.type = "button";
             b.className = "group-pill" + (n === current ? " active" : "");
+            b.dataset.sub = String(n);
             b.textContent = label;
             b.addEventListener("click", () => selectSubgroup(n));
             el.appendChild(b);
@@ -878,11 +887,13 @@
           const todayLessons = getGroupLessons(todayKey);
           const upcomingToday = todayLessons.filter((l) => timeToMinutes(l.end) > nowMinutes);
 
-          // Если на сегодня пары кончились — ищем ближайший день с парами
+          // Сегодня: показываем оставшиеся пары. Если закончились — показываем пары на завтра.
+          // Другие дни: показываем пары выбранного дня, без авто-поиска и лишних плашек.
           let showDate = kDate;
           let dayOffset = 0;
           let lessonsToShow = upcomingToday;
           let isFuture = false;
+          let isTomorrowPreview = false;
 
           if (selectedDayOffset !== 0) {
             const d = new Date(kDate);
@@ -892,44 +903,44 @@
             lessonsToShow = getGroupLessons(fmtKey(d));
             isFuture = true;
           } else if (!upcomingToday.length) {
-            for (let i = 1; i <= 14; i++) {
-              const d = new Date(kDate);
-              d.setDate(d.getDate() + i);
-              const found = getGroupLessons(fmtKey(d));
-              if (found.length) {
-                showDate = d;
-                dayOffset = i;
-                lessonsToShow = found;
-                isFuture = true;
-                break;
-              }
+            const tomorrow = new Date(kDate);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const tomorrowLessons = getGroupLessons(fmtKey(tomorrow));
+            if (tomorrowLessons.length) {
+              showDate = tomorrow;
+              dayOffset = 1;
+              lessonsToShow = tomorrowLessons;
+              isTomorrowPreview = true;
+              isFuture = true;
+            } else {
+              lessonsToShow = [];
             }
           }
 
-          const firstIsCurrent = !isFuture && lessonsToShow.length
+          const firstIsCurrent = !isFuture && !isTomorrowPreview && lessonsToShow.length
             ? (nowMinutes >= timeToMinutes(lessonsToShow[0].start) ? 1 : 0) : 0;
-          const renderKey = `${group.key}|${sub}|${todayKey}|${selectedDayOffset}|${dayOffset}|${firstIsCurrent}|${lessonsToShow.map((l) => `${l.number}:${l.sub}:${l.start}-${l.end}:${l.text}`).join(",")}`;
+          const renderKey = `${group.key}|${sub}|${todayKey}|${selectedDayOffset}|${dayOffset}|${firstIsCurrent}|${isTomorrowPreview ? 1 : 0}|${lessonsToShow.map((l) => `${l.number}:${l.sub}:${l.start}-${l.end}:${l.text}`).join(",")}`;
           if (renderKey === lastTodayLessonsRenderKey) return;
           lastTodayLessonsRenderKey = renderKey;
 
           if (!lessonsToShow.length) {
-            const emptyMsg = selectedDayOffset !== 0 ? "В этот день пар нет" : (todayLessons.length ? "На сегодня пар больше нет" : "Сегодня пар нет");
-            container.innerHTML = `<div class="lesson-card no-lessons-today"><div class="no-lessons-message-text">${emptyMsg}</div></div>`;
-            applyCardAppearStagger();
+            if (selectedDayOffset === 0) {
+              const emptyMsg = todayLessons.length ? "На сегодня пар больше нет" : "Сегодня пар нет";
+              container.innerHTML = `<div class="lesson-card no-lessons-today"><div class="no-lessons-message-text">${escapeHtml(emptyMsg)}</div></div>`;
+              applyCardAppearStagger();
+            } else {
+              container.innerHTML = "";
+            }
             return;
           }
 
           container.innerHTML = "";
 
-          // Заголовок для будущего дня
-          if (isFuture) {
-            const dayNames = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
-            const dateLabel = `${showDate.getDate()} ${ruMonthNamesGenitive[showDate.getMonth()]}`;
-            const title = dayOffset === 1 ? "Пары на завтра" : `Пары: ${dayNames[showDate.getDay()].toLowerCase()}`;
-            const head = document.createElement("div");
-            head.className = "next-day-notice";
-            head.textContent = `${title} · ${dateLabel}`;
-            container.appendChild(head);
+          if (isTomorrowPreview) {
+            const notice = document.createElement("div");
+            notice.className = "next-day-notice";
+            notice.textContent = "Пары на завтра";
+            container.appendChild(notice);
           }
 
           lessonsToShow.forEach((l, idx) => {

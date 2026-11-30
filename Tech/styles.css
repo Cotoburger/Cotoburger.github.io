@@ -429,7 +429,7 @@ body.night-mode .schedule-header-container {
       animation-delay: var(--card-appear-delay, 0s);
 }
 
- .lesson-card-full.day-picker-card { margin-top: 0; padding: 0.45rem 0.8rem; overflow: visible; }
+ .lesson-card-full.day-picker-card { margin-top: 0; padding: 0.45rem 0.8rem; overflow: clip; }
  .day-picker-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
  .day-picker-label { font-weight: 600; font-size: 1.2rem; text-align: center; flex: 1; line-height: 1.2; }
  .day-picker-btn { background: none; border: none; font-size: 2.4rem; line-height: 1; cursor: pointer; color: inherit; opacity: 0.65; padding: 0 0 0.15rem; margin: 0; width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -1720,21 +1720,21 @@ body.night-mode .group-pill.active {
 
 @keyframes dayLabelOutLeft {
   0% { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
-  100% { opacity: 0; transform: translateX(-1.2rem) scale(0.96); filter: blur(2px); }
+  100% { opacity: 0; transform: translateX(-0.8rem) scale(0.96); filter: blur(2px); }
 }
 
 @keyframes dayLabelOutRight {
   0% { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
-  100% { opacity: 0; transform: translateX(1.2rem) scale(0.96); filter: blur(2px); }
+  100% { opacity: 0; transform: translateX(0.8rem) scale(0.96); filter: blur(2px); }
 }
 
 @keyframes dayLabelInLeft {
-  0% { opacity: 0; transform: translateX(-1.2rem) scale(0.96); filter: blur(2px); }
+  0% { opacity: 0; transform: translateX(-0.8rem) scale(0.96); filter: blur(2px); }
   100% { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
 }
 
 @keyframes dayLabelInRight {
-  0% { opacity: 0; transform: translateX(1.2rem) scale(0.96); filter: blur(2px); }
+  0% { opacity: 0; transform: translateX(0.8rem) scale(0.96); filter: blur(2px); }
   100% { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
 }
 
