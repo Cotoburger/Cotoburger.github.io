@@ -1829,7 +1829,7 @@ body.night-mode .schedule-loading-dots span { background: rgba(255, 255, 255, 0.
   margin: -0.4rem 0 -0.5rem;
   padding: 0 0.5rem;
   opacity: 0;
-  animation: cardFadeIn 0.35s ease-out 0.25s forwards;
+  animation: cardFadeIn 0.22s ease-out 0.15s forwards;
   transition: color 0.5s ease;
 }
 

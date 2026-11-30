@@ -221,7 +221,7 @@
       let groupsIndex = [];
       let scheduleByDate = {};
 
-      const CARD_APPEAR_STEP = 0.12;
+      const CARD_APPEAR_STEP = 0.07;
       function applyCardAppearStagger(root) {
         const scope = root && root.querySelectorAll ? root : document;
         const cards = Array.from(scope.querySelectorAll(".lesson-card, .lesson-card-full")).filter((el) => {
@@ -261,7 +261,7 @@
               if (applied) return;
               applied = true;
               toAnimate.forEach(({ el, delay }) => {
-                el.style.animation = `cardFadeIn 0.35s ease-out ${delay}s both`;
+                el.style.animation = `cardFadeIn 0.22s ease-out ${delay}s both`;
               });
             };
             requestAnimationFrame(apply);
@@ -273,7 +273,7 @@
         cards.forEach((el, i) => {
           if (el.dataset.appearSet === "1") return;
           const delay = (i * CARD_APPEAR_STEP).toFixed(2);
-          el.style.animation = `cardFadeIn 0.35s ease-out ${delay}s both`;
+          el.style.animation = `cardFadeIn 0.22s ease-out ${delay}s both`;
           el.dataset.appearSet = "1";
           el.dataset.appearDelay = delay;
         });
@@ -293,7 +293,7 @@
         const topLevel = allCards.filter((el) => !(el.parentElement && el.parentElement.closest(".lesson-card, .lesson-card-full")));
         topLevel.forEach((el, i) => {
           const delay = (i * CARD_APPEAR_STEP).toFixed(2);
-          el.style.animation = `cardFadeIn 0.35s ease-out ${delay}s both`;
+          el.style.animation = `cardFadeIn 0.22s ease-out ${delay}s both`;
           el.dataset.appearSet = "1";
           el.dataset.appearDelay = delay;
         });
@@ -306,7 +306,7 @@
         });
         groups.forEach((items) => {
           items.forEach((el, i) => {
-            el.style.animation = `cardFadeIn 0.35s ease-out ${(i * CARD_APPEAR_STEP).toFixed(2)}s both`;
+            el.style.animation = `cardFadeIn 0.22s ease-out ${(i * CARD_APPEAR_STEP).toFixed(2)}s both`;
             el.dataset.appearSet = "1";
           });
         });
