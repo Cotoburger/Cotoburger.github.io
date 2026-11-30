@@ -432,7 +432,7 @@ body.night-mode .schedule-header-container {
  .lesson-card-full.day-picker-card { margin-top: 0; padding: 0.45rem 0.8rem; }
  .day-picker-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
  .day-picker-label { font-weight: 600; font-size: 1.2rem; text-align: center; flex: 1; line-height: 1.2; }
- .day-picker-btn { background: none; border: none; font-size: 2.4rem; line-height: 1; cursor: pointer; color: inherit; opacity: 0.65; padding: 0; margin: 0; width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+ .day-picker-btn { background: none; border: none; font-size: 2.4rem; line-height: 1; cursor: pointer; color: inherit; opacity: 0.65; padding: 0 0 0.15rem; margin: 0; width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
  .day-picker-btn:hover { opacity: 1; }
 
 
