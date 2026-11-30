@@ -238,19 +238,35 @@
         });
 
         if (needsReplay) {
+          const toAnimate = [];
           cards.forEach((el, i) => {
             const delay = (i * CARD_APPEAR_STEP).toFixed(2);
+            const anims = el.getAnimations ? el.getAnimations() : [];
+            const running = anims.some((a) => a.playState === "running");
+            const finished = el.dataset.appearSet === "1" && !running &&
+              (anims.length ? anims.every((a) => a.playState === "finished") : getComputedStyle(el).opacity === "1");
+            if (finished) {
+              el.dataset.appearDelay = delay;
+              return;
+            }
             el.style.animation = "none";
             el.dataset.appearSet = "1";
             el.dataset.appearDelay = delay;
+            toAnimate.push({ el, delay });
           });
-          void document.body.offsetHeight;
-          requestAnimationFrame(() => {
-            cards.forEach((el, i) => {
-              const delay = el.dataset.appearDelay || (i * CARD_APPEAR_STEP).toFixed(2);
-              el.style.animation = `cardFadeIn 0.35s ease-out ${delay}s both`;
-            });
-          });
+          if (toAnimate.length) {
+            void document.body.offsetHeight;
+            let applied = false;
+            const apply = () => {
+              if (applied) return;
+              applied = true;
+              toAnimate.forEach(({ el, delay }) => {
+                el.style.animation = `cardFadeIn 0.35s ease-out ${delay}s both`;
+              });
+            };
+            requestAnimationFrame(apply);
+            setTimeout(apply, 60);
+          }
           return;
         }
 
@@ -712,14 +728,7 @@
           } else {
             container.innerHTML = `<div class="lesson-card no-lessons-today"><div class="no-lessons-message-text">${escapeHtml(text)}</div></div>`;
           }
-          const c = container.querySelector(".lesson-card");
-          if (c) {
-            const parentCard = container.closest(".lesson-card, .lesson-card-full");
-            const pd = parseFloat(parentCard?.dataset?.appearDelay || "0");
-            const parentAnimating = !!(parentCard?.getAnimations?.().some((a) => a.playState === "running"));
-            const baseDelay = parentAnimating ? pd : 0;
-            c.style.animation = `cardFadeIn 0.35s ease-out ${baseDelay.toFixed(2)}s both`;
-          }
+          applyCardAppearStagger();
           lastTodayLessonsRenderKey = "";
         }
         window.debugShowScheduleLoading = () => renderLessonsPlaceholder("Обновляем расписание…", { loading: true });
@@ -873,15 +882,9 @@
           if (renderKey === lastTodayLessonsRenderKey) return;
           lastTodayLessonsRenderKey = renderKey;
 
-          const parentCard = container.closest(".lesson-card, .lesson-card-full");
-          const pd = parseFloat(parentCard?.dataset?.appearDelay || "0");
-          const parentAnimating = !!(parentCard?.getAnimations?.().some((a) => a.playState === "running"));
-          const baseDelay = parentAnimating ? pd : 0;
-
           if (!lessonsToShow.length) {
             container.innerHTML = `<div class="lesson-card no-lessons-today"><div class="no-lessons-message-text">${todayLessons.length ? "На сегодня пар больше нет" : "Сегодня пар нет"}</div></div>`;
-            const c = container.querySelector(".lesson-card");
-            if (c) c.style.animation = `cardFadeIn 0.35s ease-out ${baseDelay.toFixed(2)}s both`;
+            applyCardAppearStagger();
             return;
           }
 
@@ -909,8 +912,6 @@
             const subTag = l.sub ? ` · ${l.sub} подгр.` : "";
             const card = document.createElement("div");
             card.className = "lesson-card today-lesson-card" + (!isFuture && idx === 0 ? " today-lesson-card-active" : "");
-            const delay = (baseDelay + ((isFuture ? 1 : 0) + idx) * CARD_APPEAR_STEP).toFixed(2);
-            card.style.animation = `cardFadeIn 0.35s ease-out ${delay}s both`;
             card.innerHTML = `
               <div class="today-lesson-top">
                 <span class="today-lesson-badge">${badge}${subTag}</span>
@@ -921,6 +922,7 @@
             `;
             container.appendChild(card);
           });
+          applyCardAppearStagger();
         }
 
         function showGroupSliderLoading(state) {
@@ -2013,14 +2015,7 @@
               <div class="no-lessons-message-text">Обновляем расписание…</div>
             </div>
           </div>`;
-        const c = container.querySelector(".lesson-card");
-        if (c) {
-          const parentCard = container.closest(".lesson-card, .lesson-card-full");
-          const pd = parseFloat(parentCard?.dataset?.appearDelay || "0");
-          const parentAnimating = !!(parentCard?.getAnimations?.().some((a) => a.playState === "running"));
-          const baseDelay = parentAnimating ? pd : 0;
-          c.style.animation = `cardFadeIn 0.35s ease-out ${baseDelay.toFixed(2)}s both`;
-        }
+        applyCardAppearStagger();
       });
       document.getElementById("debugAppearanceClose")?.addEventListener("click", closeDebugAppearancePanel);
 
