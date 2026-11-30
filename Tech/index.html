@@ -145,6 +145,14 @@
         <div class="group-slider subgroup-slider" id="subgroupSlider"></div>
       </div>
 
+      <div class="lesson-card-full day-picker-card">
+        <div class="day-picker-row">
+          <button id="dayPickPrev" class="day-picker-btn" type="button" aria-label="Предыдущий день">&#8249;</button>
+          <div id="dayPickLabel" class="day-picker-label">Сегодня</div>
+          <button id="dayPickNext" class="day-picker-btn" type="button" aria-label="Следующий день">&#8250;</button>
+        </div>
+      </div>
+
       <div id="todayLessonsContainer" class="today-lessons-container"></div>
     </div>
 
@@ -835,11 +843,25 @@
         }
 
         let lastTodayLessonsRenderKey = "";
+        let selectedDayOffset = 0;
+
+        function updateDayPickLabel() {
+          const label = document.getElementById("dayPickLabel");
+          if (!label) return;
+          if (selectedDayOffset === 0) { label.textContent = "Сегодня"; return; }
+          const kDate = getKamchatkaDate();
+          const d = new Date(kDate);
+          d.setDate(d.getDate() + selectedDayOffset);
+          const dayNames = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
+          const prefix = selectedDayOffset === 1 ? "Завтра" : dayNames[d.getDay()];
+          label.textContent = `${prefix}, ${d.getDate()} ${ruMonthNamesGenitive[d.getMonth()]}`;
+        }
 
         // Показывает пары на сегодня; если они кончились — ближайший день с парами
         function renderTodayLessons() {
           const container = document.getElementById("todayLessonsContainer");
           if (!container) return;
+          updateDayPickLabel();
           const selectedKey = localStorage.getItem(STORAGE_KEY);
           const group = groupsIndex.find((g) => g.key === selectedKey);
           if (!group) { container.innerHTML = ""; lastTodayLessonsRenderKey = ""; return; }
@@ -861,7 +883,14 @@
           let lessonsToShow = upcomingToday;
           let isFuture = false;
 
-          if (!upcomingToday.length) {
+          if (selectedDayOffset !== 0) {
+            const d = new Date(kDate);
+            d.setDate(d.getDate() + selectedDayOffset);
+            showDate = d;
+            dayOffset = selectedDayOffset;
+            lessonsToShow = getGroupLessons(fmtKey(d));
+            isFuture = true;
+          } else if (!upcomingToday.length) {
             for (let i = 1; i <= 14; i++) {
               const d = new Date(kDate);
               d.setDate(d.getDate() + i);
@@ -878,12 +907,13 @@
 
           const firstIsCurrent = !isFuture && lessonsToShow.length
             ? (nowMinutes >= timeToMinutes(lessonsToShow[0].start) ? 1 : 0) : 0;
-          const renderKey = `${group.key}|${sub}|${todayKey}|${dayOffset}|${firstIsCurrent}|${lessonsToShow.map((l) => `${l.number}:${l.sub}:${l.start}-${l.end}:${l.text}`).join(",")}`;
+          const renderKey = `${group.key}|${sub}|${todayKey}|${selectedDayOffset}|${dayOffset}|${firstIsCurrent}|${lessonsToShow.map((l) => `${l.number}:${l.sub}:${l.start}-${l.end}:${l.text}`).join(",")}`;
           if (renderKey === lastTodayLessonsRenderKey) return;
           lastTodayLessonsRenderKey = renderKey;
 
           if (!lessonsToShow.length) {
-            container.innerHTML = `<div class="lesson-card no-lessons-today"><div class="no-lessons-message-text">${todayLessons.length ? "На сегодня пар больше нет" : "Сегодня пар нет"}</div></div>`;
+            const emptyMsg = selectedDayOffset !== 0 ? "В этот день пар нет" : (todayLessons.length ? "На сегодня пар больше нет" : "Сегодня пар нет");
+            container.innerHTML = `<div class="lesson-card no-lessons-today"><div class="no-lessons-message-text">${emptyMsg}</div></div>`;
             applyCardAppearStagger();
             return;
           }
@@ -929,6 +959,15 @@
           const el = document.getElementById("groupSliderLoading");
           if (el) el.style.display = state ? "block" : "none";
         }
+
+        document.getElementById("dayPickPrev")?.addEventListener("click", () => {
+          selectedDayOffset = Math.max(-7, selectedDayOffset - 1);
+          renderTodayLessons();
+        });
+        document.getElementById("dayPickNext")?.addEventListener("click", () => {
+          selectedDayOffset = Math.min(14, selectedDayOffset + 1);
+          renderTodayLessons();
+        });
 
         async function initGroupSchedule() {
           loadCachedHints();
