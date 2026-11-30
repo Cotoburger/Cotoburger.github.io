@@ -434,6 +434,9 @@ body.night-mode .schedule-header-container {
  .day-picker-label { font-weight: 600; font-size: 1.2rem; text-align: center; flex: 1; line-height: 1.2; }
  .day-picker-btn { background: none; border: none; font-size: 2.4rem; line-height: 1; cursor: pointer; color: inherit; opacity: 0.65; padding: 0 0 0.15rem; margin: 0; width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
  .day-picker-btn:hover { opacity: 1; }
+ body.night-mode .day-picker-label,
+ body.night-mode .day-picker-btn { color: #606060; }
+ body.night-mode .day-picker-btn { opacity: 1; }
 
 
  .lesson-card-full {
