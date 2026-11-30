@@ -844,6 +844,7 @@
 
         let lastTodayLessonsRenderKey = "";
         let selectedDayOffset = 0;
+        let daySwitchAnimating = false;
 
         function updateDayPickLabel() {
           const label = document.getElementById("dayPickLabel");
@@ -960,14 +961,56 @@
           if (el) el.style.display = state ? "block" : "none";
         }
 
-        document.getElementById("dayPickPrev")?.addEventListener("click", () => {
-          selectedDayOffset = Math.max(-7, selectedDayOffset - 1);
-          renderTodayLessons();
-        });
-        document.getElementById("dayPickNext")?.addEventListener("click", () => {
-          selectedDayOffset = Math.min(14, selectedDayOffset + 1);
-          renderTodayLessons();
-        });
+        function switchDay(delta) {
+          if (daySwitchAnimating) return;
+          const nextOffset = Math.max(-7, Math.min(14, selectedDayOffset + delta));
+          if (nextOffset === selectedDayOffset) return;
+          const label = document.getElementById("dayPickLabel");
+          const dir = delta > 0 ? 1 : -1;
+          const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+          const applySwitch = () => {
+            selectedDayOffset = nextOffset;
+            renderTodayLessons();
+            daySwitchAnimating = false;
+            if (label && !reduceMotion) {
+              const inClass = dir > 0 ? "day-label-in-right" : "day-label-in-left";
+              label.classList.remove("day-label-out-left", "day-label-out-right", "day-label-in-left", "day-label-in-right");
+              label.classList.add(inClass);
+              label.addEventListener("animationend", (e) => {
+                if (e.target === label) label.classList.remove(inClass);
+              }, { once: true });
+            }
+          };
+
+          if (!label || reduceMotion) {
+            applySwitch();
+            return;
+          }
+
+          daySwitchAnimating = true;
+          label.classList.remove("day-label-in-left", "day-label-in-right");
+          const outClass = dir > 0 ? "day-label-out-left" : "day-label-out-right";
+          label.classList.add(outClass);
+
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            label.removeEventListener("animationend", onEnd);
+            label.classList.remove(outClass);
+            applySwitch();
+          };
+          const onEnd = (e) => {
+            if (e.target !== label) return;
+            finish();
+          };
+          label.addEventListener("animationend", onEnd);
+          setTimeout(finish, 150);
+        }
+
+        document.getElementById("dayPickPrev")?.addEventListener("click", () => switchDay(-1));
+        document.getElementById("dayPickNext")?.addEventListener("click", () => switchDay(1));
 
         async function initGroupSchedule() {
           loadCachedHints();
