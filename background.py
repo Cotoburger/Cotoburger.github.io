@@ -36,7 +36,7 @@ PDF_URLS = [
 
 GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY")
 OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY")
-OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "kilo/openrouter/free")
+OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "openrouter/free")
 
 PROMPT = """Извлеки названия блюд. Формат:
 Завтрак: Блюдо1, Блюдо2, Блюдо3, Блюдо4, Блюдо5
