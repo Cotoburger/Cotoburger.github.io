@@ -96,21 +96,30 @@ def get_menu_from_gemini(pdf_data):
 
     from google import genai
     from google.genai import types
+    from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
 
     client = genai.Client(api_key=GOOGLE_API_KEY)
 
     def _call():
-        response = client.models.generate_content(
-            model="gemini-3.6-flash",
-            contents=[
-                types.Part.from_bytes(data=pdf_data, mime_type="application/pdf"),
-                PROMPT,
-            ],
-        )
-        text = (response.text or "").strip()
-        if not text:
-            raise RuntimeError("Пустой ответ от Gemini.")
-        return text
+        def _request():
+            response = client.models.generate_content(
+                model="gemini-3.6-flash",
+                contents=[
+                    types.Part.from_bytes(data=pdf_data, mime_type="application/pdf"),
+                    PROMPT,
+                ],
+            )
+            text = (response.text or "").strip()
+            if not text:
+                raise RuntimeError("Пустой ответ от Gemini.")
+            return text
+
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(_request)
+            try:
+                return future.result(timeout=120)
+            except FuturesTimeoutError:
+                raise TimeoutError("Gemini API timeout после 120 секунд.")
 
     print("Отправка PDF в Gemini API...")
     return call_with_retry(_call, "Gemini", retries=3)
