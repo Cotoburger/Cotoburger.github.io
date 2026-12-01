@@ -1,6 +1,6 @@
 name: Обновить панель PineappleCat
 
-# Раз в ~5 минут забираем снимок состояния сервера SaveBot по SSH
+# Раз в ~10 минут забираем снимок состояния сервера SaveBot по SSH
 # и коммитим его в PineappleCat/status.json — сайт читает этот файл.
 on:
   schedule:
@@ -17,6 +17,19 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SSH_HOST: 194.87.52.3
+      SSH_PORT: "42781"
+      SSH_USER: root
+      SSH_OPTS: >-
+        -o BatchMode=yes
+        -o ConnectTimeout=15
+        -o ServerAliveInterval=10
+        -o ServerAliveCountMax=3
+        -o StrictHostKeyChecking=accept-new
+        -o UserKnownHostsFile=~/.ssh/known_hosts
+        -o ConnectionAttempts=1
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,20 +43,52 @@ jobs:
           chmod 700 ~/.ssh
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          # Отпечаток сервера подставляем автоматически (порт снаружи проброшен
-          # через NAT, поэтому ключ берём с самого сервера).
-          ssh-keyscan -p 42781 194.87.52.3 >> ~/.ssh/known_hosts 2>/dev/null
+
+          # Сервер за NAT, поэтому отпечаток берём через ssh-keyscan.
+          # Ретраим: порт проброшен наружу и иногда отвечает не сразу.
+          ok=""
+          for i in 1 2 3 4 5; do
+            if ssh-keyscan -T 10 -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts 2>/tmp/keyscan.err; then
+              if ssh-keygen -F "$SSH_HOST" -p "$SSH_PORT" -f ~/.ssh/known_hosts >/dev/null 2>&1 \
+                || grep -q "$SSH_HOST" ~/.ssh/known_hosts; then
+                ok=1
+                break
+              fi
+            fi
+            echo "ssh-keyscan попытка $i не удалась, повтор через 5с..." >&2
+            cat /tmp/keyscan.err >&2 || true
+            sleep 5
+          done
+          if [ -z "$ok" ]; then
+            echo "Не удалось получить отпечаток сервера после 5 попыток" >&2
+            exit 1
+          fi
 
       - name: Собрать снимок состояния сервера
         run: |
           set -euo pipefail
-          scp -P 42781 .github/scripts/pineapplecat_status.py \
-              root@194.87.52.3:/tmp/pineapplecat_status.py
-          ssh -p 42781 root@194.87.52.3 \
-            "python3 /tmp/pineapplecat_status.py --base /root/SaveBot > /tmp/status.json && rm -f /tmp/pineapplecat_status.py"
 
-          scp -P 42781 root@194.87.52.3:/tmp/status.json PineappleCat/status.json
-          python3 -c "import json;d=json.load(open('PineappleCat/status.json'));print('снимок от',d['generated_at_local'])"
+          retry() {
+            local n=0 max=4 delay=5
+            until "$@"; do
+              n=$((n + 1))
+              if [ "$n" -ge "$max" ]; then
+                echo "Команда не удалась после $max попыток: $*" >&2
+                return 1
+              fi
+              echo "Попытка $n/$max не удалась, повтор через ${delay}с: $*" >&2
+              sleep "$delay"
+              delay=$((delay * 2))
+            done
+          }
+
+          remote="$SSH_USER@$SSH_HOST"
+          retry scp -P "$SSH_PORT" $SSH_OPTS .github/scripts/pineapplecat_status.py "$remote:/tmp/pineapplecat_status.py"
+          retry ssh -p "$SSH_PORT" $SSH_OPTS "$remote" \
+            "python3 /tmp/pineapplecat_status.py --base /root/SaveBot > /tmp/status.json && rm -f /tmp/pineapplecat_status.py"
+          retry scp -P "$SSH_PORT" $SSH_OPTS "$remote:/tmp/status.json" PineappleCat/status.json
+
+          python3 -c "import json;d=json.load(open('PineappleCat/status.json',encoding='utf-8'));print('снимок от',d['generated_at_local'])"
 
       - name: Закоммитить, если изменилось
         run: |
@@ -52,8 +97,29 @@ jobs:
             echo "Данные не изменились — коммит не нужен"
             exit 0
           fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add PineappleCat/status.json
-          git commit -m "Auto update PineappleCat status"
-          git push
+
+          cp PineappleCat/status.json /tmp/pineapplecat-status.json
+
+          # Пуш может конфликтовать, если remote ушёл вперёд (ручной коммит/другой запуск).
+          for i in 1 2 3 4; do
+            cp /tmp/pineapplecat-status.json PineappleCat/status.json
+            git add PineappleCat/status.json
+            git diff --cached --quiet -- PineappleCat/status.json && { echo "Данные не изменились — коммит не нужен"; exit 0; }
+            git commit -m "Auto update PineappleCat status" || true
+
+            if git push; then
+              exit 0
+            fi
+
+            echo "Push не удался, попытка $i/4 — подтягиваю remote и повторяю..." >&2
+            git reset --hard "origin/${GITHUB_REF_NAME:-main}" 2>/dev/null || true
+            git fetch origin
+            git reset --hard "origin/${GITHUB_REF_NAME:-main}"
+            sleep 2
+          done
+
+          echo "Не удалось запушить после 4 попыток" >&2
+          exit 1
