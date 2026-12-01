@@ -36,12 +36,13 @@ PDF_URLS = [
 
 GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY")
 OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY")
-OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "google/gemma-4-26b-a4b-it:free")
+OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "kilo/openrouter/free")
 OPENROUTER_FALLBACK_MODELS = [
     OPENROUTER_MODEL,
+    "openrouter/free",
+    "google/gemma-4-26b-a4b-it:free",
     "google/gemma-4-31b-it:free",
     "nvidia/nemotron-3.5-super-vl:free",
-    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
 ]
 
 PROMPT = """Извлеки названия блюд. Формат:
