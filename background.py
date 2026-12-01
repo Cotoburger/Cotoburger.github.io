@@ -75,15 +75,15 @@ def download_pdf():
     raise RuntimeError("Файл меню не найден ни по одной ссылке.")
 
 
-def call_with_retry(fn, label):
+def call_with_retry(fn, label, retries=MAX_RETRIES):
     last_error = None
-    for attempt in range(MAX_RETRIES):
+    for attempt in range(retries):
         try:
             return fn()
         except Exception as e:
             last_error = e
-            print(f"[{label}] Попытка {attempt + 1}/{MAX_RETRIES} не удалась: {e}")
-            if attempt < MAX_RETRIES - 1:
+            print(f"[{label}] Попытка {attempt + 1}/{retries} не удалась: {e}")
+            if attempt < retries - 1:
                 delay = RETRY_DELAY * (2 ** attempt)
                 print(f"[{label}] Повторная попытка через {delay} секунд...")
                 time.sleep(delay)
@@ -113,7 +113,7 @@ def get_menu_from_gemini(pdf_data):
         return text
 
     print("Отправка PDF в Gemini API...")
-    return call_with_retry(_call, "Gemini")
+    return call_with_retry(_call, "Gemini", retries=3)
 
 
 def pdf_to_image_data_urls(pdf_data):
