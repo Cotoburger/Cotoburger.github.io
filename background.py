@@ -75,6 +75,19 @@ def download_pdf():
     raise RuntimeError("Файл меню не найден ни по одной ссылке.")
 
 
+def is_non_retryable_error(error):
+    msg = str(error)
+    non_retryable_markers = [
+        "RESOURCE_EXHAUSTED",
+        "quota exceeded",
+        "limit: 20",
+        "Generate content requests per day limit exceeded",
+        "model is unavailable for free",
+        "HTTP 404",
+    ]
+    return any(marker.lower() in msg.lower() for marker in non_retryable_markers)
+
+
 def call_with_retry(fn, label, retries=MAX_RETRIES):
     last_error = None
     for attempt in range(retries):
@@ -83,6 +96,9 @@ def call_with_retry(fn, label, retries=MAX_RETRIES):
         except Exception as e:
             last_error = e
             print(f"[{label}] Попытка {attempt + 1}/{retries} не удалась: {e}")
+            if is_non_retryable_error(e):
+                print(f"[{label}] Ошибка не требует повторных попыток, пропускаю remaining retries.")
+                break
             if attempt < retries - 1:
                 delay = RETRY_DELAY * (2 ** attempt)
                 print(f"[{label}] Повторная попытка через {delay} секунд...")
