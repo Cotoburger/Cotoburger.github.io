@@ -1,3 +1,5 @@
 requests
 google-genai
 urllib3
+pdf2image
+pillow
