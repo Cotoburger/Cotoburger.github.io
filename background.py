@@ -37,13 +37,6 @@ PDF_URLS = [
 GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY")
 OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY")
 OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "kilo/openrouter/free")
-OPENROUTER_FALLBACK_MODELS = [
-    OPENROUTER_MODEL,
-    "openrouter/free",
-    "google/gemma-4-26b-a4b-it:free",
-    "google/gemma-4-31b-it:free",
-    "nvidia/nemotron-3.5-super-vl:free",
-]
 
 PROMPT = """Извлеки названия блюд. Формат:
 Завтрак: Блюдо1, Блюдо2, Блюдо3, Блюдо4, Блюдо5
@@ -175,49 +168,36 @@ def get_menu_from_openrouter(pdf_data):
         "X-Title": "Cotoburger PDF Auto Parser",
     }
 
-    errors = []
-    tried = []
-    for model in OPENROUTER_FALLBACK_MODELS:
-        if model in tried:
-            continue
-        tried.append(model)
+    payload = {
+        "model": OPENROUTER_MODEL,
+        "messages": [{"role": "user", "content": content}],
+        "temperature": 0,
+    }
 
-        payload = {
-            "model": model,
-            "messages": [{"role": "user", "content": content}],
-            "temperature": 0,
-        }
+    def _call():
+        resp = requests.post(
+            "https://openrouter.ai/api/v1/chat/completions",
+            headers=headers,
+            json=payload,
+            timeout=120,
+        )
+        if resp.status_code >= 400:
+            raise RuntimeError(f"OpenRouter HTTP {resp.status_code}: {resp.text[:500]}")
+        data = resp.json()
+        choices = data.get("choices") or []
+        if not choices:
+            raise RuntimeError(f"Пустой ответ OpenRouter: {str(data)[:500]}")
+        message = choices[0].get("message", {})
+        text = message.get("content", "")
+        if isinstance(text, list):
+            text = "".join(part.get("text", "") for part in text if isinstance(part, dict))
+        text = (text or "").strip()
+        if not text:
+            raise RuntimeError(f"Пустой текст от OpenRouter: {str(data)[:500]}")
+        return text
 
-        def _call(model=model, payload=payload):
-            resp = requests.post(
-                "https://openrouter.ai/api/v1/chat/completions",
-                headers=headers,
-                json=payload,
-                timeout=120,
-            )
-            if resp.status_code >= 400:
-                raise RuntimeError(f"OpenRouter HTTP {resp.status_code}: {resp.text[:500]}")
-            data = resp.json()
-            choices = data.get("choices") or []
-            if not choices:
-                raise RuntimeError(f"Пустой ответ OpenRouter: {str(data)[:500]}")
-            message = choices[0].get("message", {})
-            text = message.get("content", "")
-            if isinstance(text, list):
-                text = "".join(part.get("text", "") for part in text if isinstance(part, dict))
-            text = (text or "").strip()
-            if not text:
-                raise RuntimeError(f"Пустой текст от OpenRouter: {str(data)[:500]}")
-            return text
-
-        print(f"Отправка изображений в OpenRouter ({model})...")
-        try:
-            return call_with_retry(_call, f"OpenRouter:{model}")
-        except Exception as e:
-            errors.append(f"{model}: {e}")
-            print(f"Модель OpenRouter не сработала ({model}): {e}")
-
-    raise RuntimeError("Все модели OpenRouter не сработали. " + " | ".join(errors))
+    print(f"Отправка изображений в OpenRouter ({OPENROUTER_MODEL})...")
+    return call_with_retry(_call, "OpenRouter", retries=3)
 
 
 def save_menu(menu_text):
