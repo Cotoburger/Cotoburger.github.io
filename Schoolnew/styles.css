@@ -2,14 +2,6 @@
      outline: none !important;
      -webkit-tap-highlight-color: transparent;
 }
- .open-full-schedule, .close-panel, .day-navigation button {
-     outline: none !important;
-     -webkit-tap-highlight-color: transparent;
-}
- button:focus, button:active {
-     outline: none !important;
-     -webkit-tap-highlight-color: transparent;
-}
  html, body {
      height: 100%;
      margin: 0;
@@ -205,13 +197,6 @@
         transform: translate3d(calc(var(--leaf-drift, 3rem) * -1), 0, 0) rotate(calc(var(--leaf-tilt, -20deg) - var(--leaf-sway-angle, 14deg)));
     }
 }
-.george-ribbon-snake-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-}
  .container {
      width: 90%;
      max-width: 35.25rem;
@@ -261,18 +246,7 @@
   overflow: hidden;
   color: #000;
 }
- .lesson-card::before {
-     content: "";
-     position: absolute;
-     top: -50%;
-     left: -50%;
-     width: 200%;
-     height: 200%;
-     background: radial-gradient( circle at center, rgba(255, 255, 255, 0.023), transparent 70% );
-     pointer-events: none;
-     z-index: 0;
-}
-
+ .lesson-card::before,
  .lesson-card-full::before {
      content: "";
      position: absolute;
@@ -396,14 +370,6 @@
     height: 100%;
 }
 
-.meal-card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 0.8rem;
-    padding: 0 0.2rem;
-}
-
 .meal-title {
     font-size: 1.25rem;
     font-weight: 600;
@@ -411,65 +377,10 @@
     margin: 0;
 }
 
-.copy-menu-btn {
-    width: 2.5rem;
-    height: 2.5rem;
-    background: rgba(0, 0, 0, 0.08);
-    border: none;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    color: #171717f3;
-    outline: none;
-    -webkit-tap-highlight-color: transparent;
-}
-
-.copy-menu-btn:hover {
-    background: rgba(0, 0, 0, 0.12);
-    transform: scale(1.05);
-}
-
-.copy-menu-btn:active {
-    transform: scale(0.95);
-}
-
-.copy-menu-btn svg {
-    width: 18px;
-    height: 18px;
-}
-
 body.night-mode .meal-title {
     color: #ffffff58;
 }
 
-body.night-mode .copy-menu-btn {
-    background: rgba(255, 255, 255, 0.1);
-    color: #ffffff58;
-}
-
-body.night-mode .copy-menu-btn:hover {
-    background: rgba(255, 255, 255, 0.15);
-}
-
-.copy-notification {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    background: rgba(0, 0, 0, 0.8);
-    color: white;
-    padding: 12px 20px;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    z-index: 1000;
-    transform: translateX(100%);
-    transition: transform 0.3s ease;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-}
 
 
 .schedule-header-container {
@@ -506,15 +417,6 @@ body.night-mode .schedule-header-container {
     height: auto !important;
 }
 
-.copy-notification.show {
-    transform: translateX(0);
-}
-
-body.night-mode .copy-notification {
-    background: rgba(255, 255, 255, 0.1);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-}
 
  .lesson-card-full:nth-child(1) {
      animation-delay: 0.45s;
@@ -641,7 +543,7 @@ body.night-mode .meal-header {
     align-items: center;
     flex-wrap: nowrap;
 }
-  #lesson1-name, #lesson2-name, #meal-name {
+  #lesson1-name, #lesson2-name {
      font-size: 2rem;
      font-weight: 600;
      color: rgba(0, 0, 0, 0.68);
@@ -662,7 +564,7 @@ body.night-mode .meal-header {
 .lesson-card.collapsed #lesson2-name {
   max-height: none;
 }
-  #lesson1-remaining, #lesson2-remaining, #meal-remaining {
+  #lesson1-remaining, #lesson2-remaining {
      display: flex;
      align-items: center;
      justify-content: center;
@@ -743,7 +645,7 @@ body.night-mode .meal-header {
      margin-bottom: 0;
      --progress: 0%;
 }
-    #lesson1-progress, #lesson2-progress, #meal-progress {
+    #lesson1-progress, #lesson2-progress {
     height: 100%;
     width: var(--progress);
     transition: width 0.3s ease, background-color 0.5s ease;
@@ -794,10 +696,10 @@ body.night-mode .meal-header {
  body.night-mode .lesson-header {
      color: #ffffff63;
 }
-body.night-mode #lesson1-name, body.night-mode #lesson2-name, body.night-mode #meal-name {
+body.night-mode #lesson1-name, body.night-mode #lesson2-name {
   color: #ffffff58;
 }
-body.night-mode #lesson1-remaining, body.night-mode #lesson2-remaining, body.night-mode #meal-remaining {
+body.night-mode #lesson1-remaining, body.night-mode #lesson2-remaining {
      color: #ffffff4a;
      background-color: rgba(255, 255, 255, 0.1);
 }
@@ -806,9 +708,6 @@ body.night-mode #lesson1-remaining, body.night-mode #lesson2-remaining, body.nig
 }
  body.night-mode .progress-bar {
      background-color: rgba(255, 255, 255, 0.2);
-}
-body.night-mode #lesson1-progress, body.night-mode #lesson2-progress, body.night-mode #meal-progress {
-  background-color: #52ce52c6;
 }
  .schedule-header {
      font-size: 1.7rem;
@@ -1045,73 +944,11 @@ body.night-mode .meal-table {
  body.night-mode .full-schedule-panel h2 {
      color: #ffffff60;
 }
- .close-panel {
-     position: sticky;
-     top: -0.7rem;
-     margin-top: -2rem;
-     margin-left: -0.3rem;
-     right: 2rem;
-     width: 2rem;
-     text-align: center;
-     background-color: #00000000;
-     border: none;
-     border-radius: 0rem;
-     font-size: 1.4rem;
-     cursor: pointer;
-     color: #ff000084;
-     transition: transform 0.3s ease;
-     z-index: 5;
-     outline: none;
-}
- .close-panel:hover {
-     transform: scale(1.1);
-}
- body.night-mode .close-panel {
-     color: #cf232382;
-     background-color: none;
-}
  body.night-mode .day-schedule {
      background: rgba(0, 0, 0, 0.15);
 }
  .day-schedule {
      background: rgba(0, 0, 0, 0.08);
-}
- .schedule-content .day-schedule {
-     margin-bottom: 0rem;
-     padding: 1.1rem;
-     background: rgba(255, 0, 0, 0.301);
-     border-radius: 1.2rem;
-}
- .schedule-content .day-title {
-     font-size: 2rem;
-     font-weight: 600;
-     color: #333;
-}
- body.night-mode .schedule-content .day-title {
-     color: #5c5b5b60;
-}
- .full-lesson-name {
-     padding-right: 0.5rem;
-     text-align: right;
-     flex-shrink: 0;
-     margin-left: auto;
-     max-width: 60%;
-}
- body.night-mode .full-lesson-name {
-     color: #99999979;
-}
-#meal-name, #meals-full .full-lesson-name {
-  font-size: 2rem;
-  font-weight: 600;
-  color: #171717f3;
-  line-height: 1.3;
-}
-body.night-mode #meals-full .full-lesson-name {
-  color: #ffffff4d;
-}
- .schedule-content .shift-schedule {
-    margin-bottom: 0rem;
-    padding: 1.1rem;
 }
  .schedule-index {
      font-size: 1.4rem;
@@ -1127,10 +964,6 @@ body.night-mode #meals-full .full-lesson-name {
      font-size: 1.2rem;
      padding: 0.2rem 1rem;
      margin-bottom: 0.1rem;
-}
- body.night-mode .schedule-content .schedule-index {
-     color: #858585cb;
-     background-color: rgba(122, 122, 122, 0.196);
 }
  @media (max-width: 37.5rem) {
      body {
@@ -1156,13 +989,7 @@ body.night-mode #meals-full .full-lesson-name {
      .hourglass-icon {
          margin-right: 0.3rem;
     }
-     .shift-number {
-         align-self: flex-start;
-         margin-top: -0.125rem;
-         margin-bottom: 0.1rem;
-         margin-right: -0.125rem;
-         border-radius: 4rem;
-    }
+     .shift-number,
      .no-lessons-header {
          align-self: flex-start;
          margin-top: -0.125rem;
@@ -1170,7 +997,7 @@ body.night-mode #meals-full .full-lesson-name {
          margin-right: -0.125rem;
          border-radius: 4rem;
     }
-    #lesson1-name, #lesson2-name, #meal-name {
+    #lesson1-name, #lesson2-name {
          max-width: 100%;
          font-size: 1.8rem;
          max-height: 4.68rem;
@@ -1198,15 +1025,9 @@ body.night-mode #meals-full .full-lesson-name {
       .meal-table {
         font-size: 1.4em;
     }
-     .full-lesson-name {
-         font-size: 1.3rem;
-    }
      .full-schedule-panel {
          max-width: 800px;
          padding: 2.5rem;
-    }
-     body.night-mode .day-schedule {
-         background: rgba(0, 0, 0, 0.15);
     }
      .container {
          width: 55%;
@@ -1351,32 +1172,6 @@ body.night-mode #meals-full .full-lesson-name {
   position: relative;
 }
 
-.full-schedule-panel .close-panel {
-  position: absolute;
-  top: 0.2rem;
-  left: 0.2rem;
-  width: 2.2rem;
-  height: 2.2rem;
-  border-radius: 50%;
-  border: 2px solid #b04a4a;
-  background: #d46a6a;
-  color: #6f2a2a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  margin: 0;
-  box-shadow: 0 0.4rem 0.9rem rgba(0, 0, 0, 0.2);
-}
-
-.full-schedule-panel .close-panel svg rect {
-  stroke: none;
-}
-
-.full-schedule-panel .close-panel svg {
-  width: 1.1rem;
-  height: 1.1rem;
-}
 
 .full-schedule-panel .day-navigation {
   position: relative;
@@ -1505,10 +1300,6 @@ body.night-mode #meals-full .full-lesson-name {
   color: #383838;
   opacity: 1;
   margin: 0;
-}
-
-.full-schedule-panel .full-lesson-name {
-  display: none;
 }
 
 body.night-mode .full-schedule-panel .lesson-number {

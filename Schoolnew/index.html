@@ -1093,12 +1093,11 @@
         const themeName = DEBUG_APPEARANCE.theme || getAutoThemeForHour(hour);
         const preset = DEBUG_THEME_PRESETS[themeName] || DEBUG_THEME_PRESETS.night;
         const isNight = !!preset.night;
-        const bg = color = preset.bg;
+        const bg = preset.bg;
         document.body.classList.toggle("night-mode", isNight);
         const effectName = DEBUG_APPEARANCE.effect || getAutoEffectForNow(isNight);
         setAmbientEffect(effectName);
         document.documentElement.style.backgroundColor = bg;
-        const meta = document.getElementById("themeColor"); if (meta) meta.setAttribute("content", color);
         if (!document.documentElement.style.transition) setTimeout(() => { document.documentElement.style.transition = "background-color 0.5s ease"; }, 50);
       }
 
@@ -1367,7 +1366,6 @@
         openDebugAppearancePanel();
       });
 
-      document.querySelector(".close-panel")?.addEventListener("click", closeSchedulePanel);
       document.addEventListener("click", (e) => {
         const panel = document.querySelector(".full-schedule-panel");
         if (!panel || !panel.classList.contains("open")) return;
