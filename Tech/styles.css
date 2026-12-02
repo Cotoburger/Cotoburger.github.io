@@ -2,14 +2,6 @@
      outline: none !important;
      -webkit-tap-highlight-color: transparent;
 }
- .open-full-schedule, .day-navigation button {
-     outline: none !important;
-     -webkit-tap-highlight-color: transparent;
-}
- button:focus, button:active {
-     outline: none !important;
-     -webkit-tap-highlight-color: transparent;
-}
  html, body {
      height: 100%;
      margin: 0;
@@ -254,18 +246,7 @@
   overflow: hidden;
   color: #000;
 }
- .lesson-card::before {
-     content: "";
-     position: absolute;
-     top: -50%;
-     left: -50%;
-     width: 200%;
-     height: 200%;
-     background: radial-gradient( circle at center, rgba(255, 255, 255, 0.023), transparent 70% );
-     pointer-events: none;
-     z-index: 0;
-}
-
+ .lesson-card::before,
  .lesson-card-full::before {
      content: "";
      position: absolute;
@@ -631,9 +612,6 @@ body.night-mode #lesson1-remaining, body.night-mode #lesson2-remaining {
  body.night-mode .progress-bar {
      background-color: rgba(255, 255, 255, 0.2);
 }
-body.night-mode #lesson1-progress, body.night-mode #lesson2-progress {
-  background-color: #52ce52c6;
-}
  .schedule-header {
      color: #000;
      text-align: center;
@@ -846,13 +824,7 @@ body.night-mode .schedule-box {
      .hourglass-icon {
          margin-right: 0.3rem;
     }
-     .shift-number {
-         align-self: flex-start;
-         margin-top: -0.125rem;
-         margin-bottom: 0.1rem;
-         margin-right: -0.125rem;
-         border-radius: 4rem;
-    }
+     .shift-number,
      .no-lessons-header {
          align-self: flex-start;
          margin-top: -0.125rem;
@@ -889,9 +861,6 @@ body.night-mode .schedule-box {
          max-width: 800px;
          padding: 2.5rem;
     }
-     body.night-mode .day-schedule {
-         background: rgba(0, 0, 0, 0.15);
-    }
      .container {
          width: 55%;
          min-width: 30.125rem;
@@ -927,12 +896,7 @@ body.night-mode .schedule-box {
          font-size: 2rem;
          padding: 0.5rem 0;
     }
-     .shift-number {
-         align-self: flex-end;
-         margin-top: -0.125rem;
-         margin-bottom: -1.6rem;
-         margin-right: -0.125rem;
-    }
+     .shift-number,
      .no-lessons-header {
          align-self: flex-end;
          margin-top: -0.125rem;
@@ -1355,11 +1319,12 @@ box-shadow: inset 0 0 0 1px #0000001a;
   padding: 0.3rem 0 0.05rem;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  /* Затухание включается только там, где реально есть скрытые пилюли
-     (классы can-scroll-left / can-scroll-right ставит JS), поэтому первая и последняя
-     кнопки не «просвечивают» сквозь градиент. */
-  --group-slider-fade-start: 0px;
-  --group-slider-fade-end: 0px;
+  /* Затухание по краям ленты: по умолчанию начинается там же, где первая/последняя пилюля
+     (0.65rem = padding боков слайдера, см. #groupSlider в HTML), чтобы кнопки не уходили
+     за пределы и выглядели как внутри скролл-зоны. При реальной прокрутке JS поднимает
+     значение до 1.4rem, визуально «сгибая» только по краям там, где есть скрытое содержимое. */
+  --group-slider-fade-start: 0.65rem;
+  --group-slider-fade-end: 0.65rem;
   -webkit-mask-image: linear-gradient(to right,
     transparent 0,
     #000 var(--group-slider-fade-start),
