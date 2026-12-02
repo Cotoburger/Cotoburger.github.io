@@ -82,32 +82,26 @@
       }
 
       /* ===== Избранные группы: звёздочка только у выбранной группы ===== */
+      /* Ширина звёздочки не анимируется (иначе пилюли «дышат» и звёздочка моргает):
+         у выбранной группы она сразу на месте, у остальных её просто нет. */
       #groupSlider .group-pill {
         display: inline-flex;
         align-items: center;
       }
       #groupSlider .group-pill-name { pointer-events: none; }
       .group-pill-star {
+        display: none;
         cursor: pointer;
         font-size: 1rem;
         line-height: 1;
-        /* Скрыта у невыбранных групп; у выбранной плавно раскрывается */
-        max-width: 0;
-        margin-left: 0;
-        padding: 0.2rem 0;
-        overflow: hidden;
-        opacity: 0;
-        pointer-events: none;
-        transition: max-width 0.25s ease, margin-left 0.25s ease, padding 0.25s ease,
-                    opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
-      }
-      #groupSlider .group-pill.active .group-pill-star {
-        max-width: 1.6rem;
         margin-left: 0.4rem;
         padding: 0.2rem 0.15rem;
         opacity: 0.5;
-        pointer-events: auto;
+        /* color/opacity не анимируем: цвет звёздочки наследуется от пилюли, которая сама плавно
+           меняет цвет — второй переход поверх даёт «моргание» */
+        transition: transform 0.2s ease;
       }
+      #groupSlider .group-pill.active .group-pill-star { display: inline-block; }
       #groupSlider .group-pill.active .group-pill-star:hover { opacity: 0.95; transform: scale(1.2); }
       #groupSlider .group-pill.active.is-fav .group-pill-star { opacity: 1; color: #f5b301; }
       /* У невыбранных избранных звёздочки нет — их видно по золотой обводке */
@@ -777,6 +771,23 @@
         }
         window.debugShowScheduleLoading = () => renderLessonsPlaceholder("Обновляем расписание…", { loading: true });
 
+        // Центрирует пилюлю ТОЛЬКО внутри ленты групп. Нельзя использовать scrollIntoView:
+        // карточки имеют overflow: hidden и тоже «прокручиваются» программно — из-за этого
+        // всё содержимое карточки «Моя группа» сдвигалось влево и обрезалось.
+        function centerPillInSlider(slider, pill, smooth) {
+          if (!slider || !pill) return;
+          const sr = slider.getBoundingClientRect();
+          const pr = pill.getBoundingClientRect();
+          const target = slider.scrollLeft + (pr.left - sr.left) - (slider.clientWidth - pr.width) / 2;
+          const left = Math.max(0, Math.min(target, slider.scrollWidth - slider.clientWidth));
+          if (smooth && typeof slider.scrollTo === "function") slider.scrollTo({ left, behavior: "smooth" });
+          else slider.scrollLeft = left;
+          // Если карточку когда-то успели сдвинуть — возвращаем на место
+          for (let el = slider.parentElement; el && el !== document.body; el = el.parentElement) {
+            if (el.scrollLeft) el.scrollLeft = 0;
+          }
+        }
+
         function renderGroupSlider(errorMessage) {
           const slider = document.getElementById("groupSlider");
           if (!slider) return;
@@ -825,7 +836,7 @@
             slider.appendChild(btn);
           });
           const activeBtn = slider.querySelector(".group-pill.active");
-          if (activeBtn && !keepSliderScroll) activeBtn.scrollIntoView({ inline: "center", block: "nearest" });
+          if (activeBtn && !keepSliderScroll) centerPillInSlider(slider, activeBtn, false);
           renderSubgroupSlider();
         }
 
@@ -870,7 +881,7 @@
           }
           // Группа, у которой нажали звёздочку, остаётся на виду там, куда переехала
           const moved = pills.find((el) => el.dataset.key === key);
-          if (moved) moved.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", inline: "center", block: "nearest" });
+          if (moved) centerPillInSlider(slider, moved, !reduceMotion);
         }
 
         function selectGroup(key) {
