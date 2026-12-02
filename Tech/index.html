@@ -722,6 +722,10 @@
         }
 
         function renderLessonsPlaceholder(text, opts = {}) {
+          withLessonsHeightAnimation(() => renderLessonsPlaceholderInner(text, opts));
+        }
+
+        function renderLessonsPlaceholderInner(text, opts = {}) {
           const container = document.getElementById("todayLessonsContainer");
           if (!container) return;
           const loading = !!(opts && opts.loading);
@@ -867,8 +871,47 @@
           label.textContent = `${prefix}, ${d.getDate()} ${ruMonthNamesGenitive[d.getMonth()]}`;
         }
 
-        // Показывает пары на сегодня; если они кончились — ближайший день с парами
+        // Плавное изменение высоты блока с парами: карточки ниже (например «Расписание»)
+        // не прыгают, а постепенно опускаются/поднимаются, пока пары появляются или меняются.
+        let lessonsHeightAnim = null;
+        function withLessonsHeightAnimation(mutate) {
+          const container = document.getElementById("todayLessonsContainer");
+          const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (!container || reduceMotion || typeof container.animate !== "function") { mutate(); return; }
+
+          // Если предыдущая анимация ещё идёт — стартуем с текущей (промежуточной) высоты
+          const startH = lessonsHeightAnim
+            ? parseFloat(getComputedStyle(container).height)
+            : container.getBoundingClientRect().height;
+          if (lessonsHeightAnim) { lessonsHeightAnim.cancel(); lessonsHeightAnim = null; }
+          container.classList.remove("lessons-height-animating");
+
+          mutate();
+
+          const endH = container.getBoundingClientRect().height;
+          if (!isFinite(startH) || Math.abs(endH - startH) < 1) return;
+
+          container.classList.add("lessons-height-animating");
+          const anim = container.animate(
+            [{ height: startH + "px" }, { height: endH + "px" }],
+            { duration: 450, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+          );
+          lessonsHeightAnim = anim;
+          const cleanup = () => {
+            if (lessonsHeightAnim !== anim) return;
+            lessonsHeightAnim = null;
+            container.classList.remove("lessons-height-animating");
+          };
+          anim.onfinish = cleanup;
+          anim.oncancel = cleanup;
+        }
+
         function renderTodayLessons() {
+          withLessonsHeightAnimation(renderTodayLessonsInner);
+        }
+
+        // Показывает пары на сегодня; если они кончились — ближайший день с парами
+        function renderTodayLessonsInner() {
           const container = document.getElementById("todayLessonsContainer");
           if (!container) return;
           updateDayPickLabel();

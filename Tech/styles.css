@@ -1717,6 +1717,22 @@ body.night-mode .group-pill.active {
   gap: var(--card-gap);
 }
 
+/* Во время плавного изменения высоты обрезаем содержимое по вертикали,
+   но оставляем запас (padding), чтобы тени и «выскок» карточек не обрезались.
+   Отрицательный margin компенсирует padding — раскладка не сдвигается. */
+.today-lessons-container.lessons-height-animating {
+  overflow: hidden;
+  box-sizing: content-box;
+  padding-block: 1.5rem;
+  margin-block: -1.5rem;
+}
+@supports (overflow: clip) {
+  .today-lessons-container.lessons-height-animating {
+    overflow-x: visible;
+    overflow-y: clip;
+  }
+}
+
 .day-picker-label {
   will-change: transform, opacity;
 }
