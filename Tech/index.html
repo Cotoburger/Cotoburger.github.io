@@ -172,7 +172,7 @@
         <div class="group-slider subgroup-slider" id="subgroupSlider"></div>
       </div>
 
-      <div class="lesson-card-full day-picker-card">
+      <div class="lesson-card-full day-picker-card" id="dayPickerCard" hidden>
         <div class="day-picker-row">
           <button id="dayPickPrev" class="day-picker-btn" type="button" aria-label="Предыдущий день">&#8249;</button>
           <div id="dayPickLabel" class="day-picker-label">Сегодня</div>
@@ -1043,10 +1043,29 @@
         function renderTodayLessonsInner() {
           const container = document.getElementById("todayLessonsContainer");
           if (!container) return;
+          const dayPicker = document.getElementById("dayPickerCard");
           updateDayPickLabel();
           const selectedKey = localStorage.getItem(STORAGE_KEY);
           const group = groupsIndex.find((g) => g.key === selectedKey);
-          if (!group) { container.innerHTML = ""; lastTodayLessonsRenderKey = ""; return; }
+          if (!group) {
+            if (dayPicker) dayPicker.hidden = true;
+            container.innerHTML = "";
+            lastTodayLessonsRenderKey = "";
+            return;
+          }
+          if (dayPicker && dayPicker.hidden) {
+            dayPicker.hidden = false;
+            const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            if (!reduceMotion) {
+              dayPicker.style.animation = "none";
+              void dayPicker.offsetHeight;
+              dayPicker.style.animation = "cardFadeIn 0.35s ease-out both";
+            } else {
+              dayPicker.style.animation = "";
+              dayPicker.style.opacity = "1";
+              dayPicker.style.transform = "none";
+            }
+          }
 
           const kDate = getKamchatkaDate();
           const fmtKey = (d) => `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
