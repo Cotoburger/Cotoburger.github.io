@@ -62,6 +62,14 @@
         justify-content: center;
         text-align: center;
       }
+      .subgroup-slider-hint {
+        grid-column: 1 / -1;
+        text-align: center;
+        font-size: 0.95rem;
+        color: rgba(0, 0, 0, 0.6);
+        padding: 0.35rem 0.2rem;
+      }
+      body.night-mode .subgroup-slider-hint { color: rgba(255, 255, 255, 0.62); }
 
       /* Групповой слайдер: горизонтально прокручиваемый + drag-курсор */
       #groupSlider {
@@ -167,7 +175,9 @@
           <div class="schedule-header">Моя группа</div>
         </div>
         <div class="group-slider" id="groupSlider">
-          <div class="group-slider-loading" id="groupSliderLoading">Загрузка списка групп…</div>
+          <div class="group-slider-loading" id="groupSliderLoading" role="status" aria-live="polite">
+            <div class="schedule-loading-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          </div>
         </div>
         <div class="group-slider subgroup-slider" id="subgroupSlider"></div>
       </div>
@@ -930,7 +940,7 @@
           const el = document.getElementById("subgroupSlider");
           if (!el) return;
           const key = localStorage.getItem(STORAGE_KEY);
-          if (!groupsIndex.find((g) => g.key === key)) { el.innerHTML = ""; return; }
+          if (!groupsIndex.find((g) => g.key === key)) { el.innerHTML = '<div class="subgroup-slider-hint">Выберите свою группу</div>'; return; }
           const current = getSelectedSub(key);
           const existing = Array.from(el.querySelectorAll(".group-pill[data-sub]"));
           if (existing.length === 2) {
