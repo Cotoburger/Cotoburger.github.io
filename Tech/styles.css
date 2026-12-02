@@ -2,7 +2,7 @@
      outline: none !important;
      -webkit-tap-highlight-color: transparent;
 }
- .open-full-schedule, .close-panel, .day-navigation button {
+ .open-full-schedule, .day-navigation button {
      outline: none !important;
      -webkit-tap-highlight-color: transparent;
 }
@@ -44,9 +44,6 @@
  body.night-mode.no-lessons .no-lessons-message-text {
      color: #545454;
      font-weight: 600;
-}
- body::-webkit-scrollbar {
-     display: none;
 }
  body::-webkit-scrollbar {
      display: none;
@@ -208,13 +205,6 @@
         transform: translate3d(calc(var(--leaf-drift, 3rem) * -1), 0, 0) rotate(calc(var(--leaf-tilt, -20deg) - var(--leaf-sway-angle, 14deg)));
     }
 }
-.george-ribbon-snake-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-}
  .container {
      width: 90%;
      max-width: 35.25rem;
@@ -226,6 +216,7 @@
      display: flex;
      flex-direction: column;
      gap: var(--card-gap);
+     transform: translateZ(0);
 }
  @keyframes cardFadeIn {
      0% {
@@ -299,7 +290,7 @@
  .progress-bar, .progress-time-labels {
      transition: opacity 0.3s ease;
 }
- 
+
  .lesson-card.collapsed {
      min-height: 0;
      padding-bottom: 0.3rem;
@@ -332,8 +323,6 @@
 #birthday-cards-container:empty {
     display: none;
 }
-
-#birthday-cards-container .birthday-card:nth-child(n) { animation-delay: var(--card-appear-delay, 0s); }
 
 .birthday-card-content {
     position: relative;
@@ -438,7 +427,6 @@ body.night-mode .schedule-header-container {
  body.night-mode .day-picker-btn { color: #606060; }
  body.night-mode .day-picker-btn { opacity: 1; }
 
-
  .lesson-card-full {
      margin-top: -3rem;
      opacity: 0;
@@ -462,6 +450,7 @@ body.night-mode .schedule-header-container {
   background: rgba(255, 255, 255, 0.13);
   border-radius: 0.7em;
   overflow: hidden;
+  transform: translateZ(0);
 }
 
  .shift-number {
@@ -481,7 +470,6 @@ body.night-mode .schedule-header-container {
 .shift-schedule {
   padding: 0 0.2rem;
 }
-
 
 .lesson-header {
   max-height: 3rem;
@@ -609,18 +597,6 @@ body.night-mode .schedule-header-container {
 #lesson2-progress {
   background-color: #52ce52c6;
 }
-
- @keyframes twinkle2 {
-     0% {
-         opacity: 0.6;
-    }
-     50% {
-         opacity: 1;
-    }
-     100% {
-         opacity: 0.7;
-    }
-}
  @keyframes twinkle {
      from {
          opacity: 0.2;
@@ -659,25 +635,8 @@ body.night-mode #lesson1-progress, body.night-mode #lesson2-progress {
   background-color: #52ce52c6;
 }
  .schedule-header {
-     font-size: 1.7rem;
-     font-weight: 600;
-     margin-bottom: -3rem;
      color: #000;
-     margin-bottom: 0;
      text-align: center;
-}
-
-.full-schedule-panel.open .lesson-item {
-  border-radius: 0.2rem;
-  margin-bottom: 0.1rem;
-  margin-top: 0;
-  padding: 0rem;
-}
-
-.full-schedule-panel.open .schedule-index{
-  margin-top: 1rem !important;
-  margin-left: 0rem !important;
-  margin-right: 0rem !important;
 }
 
  body.night-mode .schedule-header {
@@ -698,6 +657,7 @@ body.night-mode #lesson1-progress, body.night-mode #lesson2-progress {
      margin: 0.2rem 0;
      display: flex;
      align-items: center;
+     gap: 0.1rem;
      transition: all 0.3s ease;
 }
  body.night-mode .lesson-item {
@@ -750,22 +710,6 @@ body.night-mode #lesson1-progress, body.night-mode #lesson2-progress {
      color: #4c4c4c92;
 }
 
-.shift-schedule:first-child .schedule-index {
-  margin-left: 0.3rem;
-  margin-right: 0;
-}
-
-.shift-schedule:last-child .schedule-index {
-  margin-left: 0;
-  margin-right: 0.3rem;
-}
-
-/* Если смена одна (она и первая, и последняя одновременно) — отступы должны быть симметричными с обеих сторон */
-.shift-schedule:only-child .schedule-index {
-  margin-left: 0.3rem;
-  margin-right: 0.3rem;
-}
-
 .shift-schedule {
   display: flex;
   flex-direction: column;
@@ -776,27 +720,10 @@ body.night-mode #lesson1-progress, body.night-mode #lesson2-progress {
   margin-left: 0.3rem;
 }
 
-#shift2-full {
-  margin-right: 0.3rem;
-}
-
 /* Если это единственная смена — правый край тоже должен быть с отступом, а не впритык */
-.shift-schedule:only-child #shift1-full,
-.shift-schedule:only-child #shift2-full {
+.shift-schedule:only-child #shift1-full {
   margin-right: 0.3rem;
   margin-left: 0.3rem;
-}
-
-
- .lesson-item {
-     gap: 0.1rem;
-}
- .full-schedule-panel .lesson-item {
-     display: flex;
-     align-items: center;
-     padding-left: 0.5rem;
-     justify-content: space-between;
-     gap: 1rem;
 }
 
 body.night-mode .schedule-box {
@@ -804,18 +731,8 @@ body.night-mode .schedule-box {
   background-color: #fffcfc10 !important;
 }
 
- .lesson-time {
-     font-size: 0.95rem;
-}
  body.night-mode .lesson-time {
      color: #cecece62;
-}
- .schedule-slider .schedule-index {
-     margin-top: 0.2rem;
-}
- body.night-mode .schedule-index {
-     color: #858585cb;
-     background-color: rgba(122, 122, 122, 0.196);
 }
  .open-full-schedule {
      position: absolute;
@@ -842,9 +759,6 @@ body.night-mode .schedule-box {
  body.night-mode .open-full-schedule {
      color: #f9f9f936;
 }
- .schedule-slider {
-     will-change: transform;
-}
 .full-schedule-panel {
   position: fixed;
   inset: 0;
@@ -861,7 +775,6 @@ body.night-mode .schedule-box {
 
   backdrop-filter: blur(10rem) saturate(120%);
   -webkit-backdrop-filter: blur(10rem) saturate(120%);
-
 
   overflow-y: auto;
   scrollbar-width: none;
@@ -906,92 +819,8 @@ body.night-mode .schedule-box {
  body.night-mode .full-schedule-panel h2 {
      color: #ffffff60;
 }
- .close-panel {
-     position: sticky;
-     top: -0.7rem;
-     margin-top: -2rem;
-     margin-left: -0.3rem;
-     right: 2rem;
-     width: 2rem;
-     text-align: center;
-     background-color: #00000000;
-     border: none;
-     border-radius: 0rem;
-     font-size: 1.4rem;
-     cursor: pointer;
-     color: #ff000084;
-     transition: transform 0.3s ease;
-     z-index: 5;
-     outline: none;
-}
- .close-panel:hover {
-     transform: scale(1.1);
-}
- body.night-mode .close-panel {
-     color: #cf232382;
-     background-color: none;
-}
  body.night-mode .day-schedule {
      background: rgba(0, 0, 0, 0.15);
-}
- .day-schedule {
-     background: rgba(0, 0, 0, 0.08);
-}
- .schedule-content .day-schedule {
-     margin-bottom: 0rem;
-     padding: 1.1rem;
-     background: rgba(255, 0, 0, 0.301);
-     border-radius: 1.2rem;
-}
- .schedule-content .day-title {
-     font-size: 2rem;
-     font-weight: 600;
-     color: #333;
-}
- body.night-mode .schedule-content .day-title {
-     color: #5c5b5b60;
-}
- .full-lesson-name {
-     padding-right: 0.5rem;
-     text-align: right;
-     flex-shrink: 0;
-     margin-left: auto;
-     max-width: 60%;
-}
- body.night-mode .full-lesson-name {
-     color: #99999979;
-}
-#meals-full .full-lesson-name {
-  font-size: 2rem;
-  font-weight: 600;
-  color: #171717f3;
-  line-height: 1.3;
-}
-body.night-mode #meals-full .full-lesson-name {
-  color: #ffffff4d;
-}
- .schedule-content .shift-schedule {
-    margin-bottom: 0rem;
-    padding: 1.1rem;
-}
- .schedule-index {
-     font-size: 1.4rem;
-     padding: 0.2rem;
-     margin-bottom: 0.5rem;
-     font-weight: 600;
-     text-align: center;
-     color: #171717d6;
-     background-color: rgba(0, 0, 0, 0.073);
-     border-radius: 0.5rem;
-}
- .shift-schedule .schedule-index {
-     font-size: 1.2rem;
-     padding: 0.2rem 1rem;
-     margin-bottom: 0.1rem;
-}
- body.night-mode .schedule-content .schedule-index {
-     color: #858585cb;
-     background-color: rgba(122, 122, 122, 0.196);
 }
  @media (max-width: 37.5rem) {
      body {
@@ -1055,9 +884,6 @@ body.night-mode #meals-full .full-lesson-name {
 
       .schedule-box {
         font-size: 1.4em;
-    }
-     .full-lesson-name {
-         font-size: 1.3rem;
     }
      .full-schedule-panel {
          max-width: 800px;
@@ -1162,6 +988,7 @@ body.night-mode #meals-full .full-lesson-name {
      border-radius: 1rem;
      height: fit-content;
      width: 100%;
+     will-change: transform;
 }
 .schedule-viewport {
     width: 100%;
@@ -1181,6 +1008,7 @@ body.night-mode #meals-full .full-lesson-name {
      min-width: 100%;
      margin-top: -0.7rem;
      box-sizing: border-box;
+     background: rgba(0, 0, 0, 0.08);
 }
  .schedule-slider.active .day-schedule {
      transform: translateX(-100%);
@@ -1219,7 +1047,6 @@ body.night-mode #meals-full .full-lesson-name {
      transition: transform 0.3s ease;
 }
 
-
 .full-schedule-panel {
   width: min(92vw, 34rem);
   padding: 1.25rem;
@@ -1238,33 +1065,6 @@ body.night-mode #meals-full .full-lesson-name {
   gap: 1.2rem;
   align-items: center;
   position: relative;
-}
-
-.full-schedule-panel .close-panel {
-  position: absolute;
-  top: 0.2rem;
-  left: 0.2rem;
-  width: 2.2rem;
-  height: 2.2rem;
-  border-radius: 50%;
-  border: 2px solid #b04a4a;
-  background: #d46a6a;
-  color: #6f2a2a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  margin: 0;
-  box-shadow: 0 0.4rem 0.9rem rgba(0, 0, 0, 0.2);
-}
-
-.full-schedule-panel .close-panel svg rect {
-  stroke: none;
-}
-
-.full-schedule-panel .close-panel svg {
-  width: 1.1rem;
-  height: 1.1rem;
 }
 
 .full-schedule-panel .day-navigation {
@@ -1341,16 +1141,6 @@ body.night-mode #meals-full .full-lesson-name {
   gap: 0.6rem;
 }
 
-.full-schedule-panel .shift-schedule .schedule-index {
-  margin: 0;
-  padding: 0.35rem 0.6rem;
-  border-radius: 999px;
-  background: #8a8a8a;
-  color: #4b4b4b;
-  font-size: 1.05rem;
-  letter-spacing: 0.01em;
-}
-
 .full-schedule-panel .lesson-item {
   margin: 0;
   padding: 0.25rem 0.55rem;
@@ -1367,10 +1157,6 @@ body.night-mode #meals-full .full-lesson-name {
   margin: 0;
   padding: 0.25rem 0.35rem;
   border-radius: 999px;
-}
-
-.full-schedule-panel.open .schedule-index {
-  margin: 0 !important;
 }
 
 .full-schedule-panel .lesson-number {
@@ -1396,14 +1182,9 @@ body.night-mode #meals-full .full-lesson-name {
   margin: 0;
 }
 
-.full-schedule-panel .full-lesson-name {
-  display: none;
-}
-
 body.night-mode .full-schedule-panel .lesson-number {
-  color: #0000003d !important; 
-} 
-
+  color: #0000003d !important;
+}
 
 @media (max-width: 37.5rem) {
   .full-schedule-panel {
@@ -1430,114 +1211,10 @@ border: 2px solid #0000001a;
 box-shadow: inset 0 0 0 1px #0000001a;
 }
 
-      @keyframes heartFly {
-        0% {
-          transform: translateY(0) translateX(0) scale(1) rotate(0deg);
-          opacity: 1;
-        }
-        50% {
-          transform: translateY(-50vh) translateX(calc(sin(45deg) * 30vw)) scale(1);
-          opacity: 1;
-        }
-        100% {
-          transform: translateY(-120vh) translateX(calc(sin(45deg) * 50vw)) scale(0.3) rotate(360deg);
-          opacity: 1;
-        }
-      }
-
-      @keyframes heartFade {
-        0% {
-          opacity: 1;
-          filter: blur(0px);
-        }
-        60% {
-          opacity: 0;
-          filter: blur(2px);
-        }
-        100% {
-            opacity: 0;
-            filter: blur(2px);
-            }
-      }
-
-      @keyframes alinaAppear {
-        0% {
-          opacity: 0;
-          transform: translate(-50%, -50%) scale(0.3);
-          filter: blur(10px);
-        }
-        100% {
-          opacity: 1;
-          transform: translate(-50%, -50%) scale(1);
-          filter: blur(0px);
-        }
-      }
-
-      @keyframes alinaGlow {
-        0%, 100% {
-          text-shadow: 0 0 20px rgba(255, 20, 147, 0.6), 
-                       0 0 40px rgba(255, 20, 147, 0.3),
-                       -2px -2px 0 rgba(255, 105, 180, 0.4),
-                       2px 2px 0 rgba(255, 105, 180, 0.4);
-        }
-        50% {
-          text-shadow: 0 0 40px rgba(255, 20, 147, 0.9), 
-                       0 0 80px rgba(255, 20, 147, 0.6),
-                       -3px -3px 0 rgba(255, 105, 180, 0.6),
-                       3px 3px 0 rgba(255, 105, 180, 0.6);
-        }
-      }
-
-      @keyframes alinaDisappear {
-        0% {
-          opacity: 1;
-          transform: translate(-50%, -50%) scale(1);
-          text-shadow: 0 0 40px rgba(255, 20, 147, 0.9), 
-                       0 0 80px rgba(255, 20, 147, 0.6);
-        }
-        100% {
-          opacity: 0;
-          transform: translate(-50%, -50%) scale(0.8);
-          text-shadow: 0 0 0 rgba(255, 20, 147, 0);
-        }
-      }
-
-      @media (max-width: 600px) {
-        #alina-animation-container > div {
-          font-size: clamp(1.5rem, 8vw, 4rem) !important;
-        }
-      }
-
-      @media (min-width: 601px) and (max-width: 1024px) {
-        #alina-animation-container > div {
-          font-size: clamp(3rem, 12vw, 6rem) !important;
-        }
-      }
-
-      @media (min-width: 1025px) {
-        #alina-animation-container > div {
-          font-size: clamp(5rem, 15vw, 8rem) !important;
-        }
-      }
-
-
-      /* ===== ОПТИМИЗАЦИЯ ПРОИЗВОДИТЕЛЬНОСТИ ===== */
-
-/* GPU ускорение для контейнеров */
-.container {
-  transform: translateZ(0);
-}
-
-/* Оптимизация снежинок и облаков */
+/* GPU-ускорение фонового контейнера эффектов */
 #cloud-container {
   transform: translateZ(0);
 }
-
-/* Улучшение производительности карточки расписания */
-.schedule-box {
-  transform: translateZ(0);
-}
-
 
 /* Второй контейнер на мобильном: расписание на всю ширину */
 .bottom-container {
