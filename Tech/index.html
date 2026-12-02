@@ -776,7 +776,11 @@
           if (!slider || !pill) return;
           const sr = slider.getBoundingClientRect();
           const pr = pill.getBoundingClientRect();
-          const target = slider.scrollLeft + (pr.left - sr.left) - (slider.clientWidth - pr.width) / 2;
+          // Во время анимации появления карточки (cardFadeIn) на родителе висит transform: scale(...),
+          // поэтому getBoundingClientRect() возвращает масштабированные координаты. Делим на масштаб,
+          // чтобы получить реальный scrollLeft и сразу поставить пилюлю в центр без «прыжка».
+          const scale = slider.offsetWidth ? (sr.width / slider.offsetWidth) : 1;
+          const target = slider.scrollLeft + (pr.left - sr.left) / scale - (slider.clientWidth - pr.width / scale) / 2;
           const left = Math.max(0, Math.min(target, slider.scrollWidth - slider.clientWidth));
           if (smooth && typeof slider.scrollTo === "function") slider.scrollTo({ left, behavior: "smooth" });
           else slider.scrollLeft = left;
@@ -1316,8 +1320,13 @@
           if (typeof ResizeObserver === "function") {
             new ResizeObserver(updateGroupSliderFades).observe(groupSlider);
           }
+          const recenterActivePill = () => {
+            const activeBtn = groupSlider.querySelector(".group-pill.active");
+            if (activeBtn && !keepSliderScroll) centerPillInSlider(groupSlider, activeBtn, false);
+            else updateGroupSliderFades();
+          };
           if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(updateGroupSliderFades).catch(() => {});
+            document.fonts.ready.then(recenterActivePill).catch(() => {});
           }
           updateGroupSliderFades();
 
