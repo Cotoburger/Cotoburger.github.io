@@ -109,7 +109,7 @@
       #groupSlider .group-pill.active .group-pill-star:hover { opacity: 0.95; transform: scale(1.2); }
       #groupSlider .group-pill.active.is-fav .group-pill-star { opacity: 1; color: #f5b301; }
       /* У невыбранных избранных звёздочки нет — их видно по золотой обводке */
-      #groupSlider .group-pill.is-fav { border-color: rgba(245, 179, 1, 0.6); }
+      #groupSlider .group-pill.is-fav { border-color: rgba(245, 179, 1, 0.6); border-width: 2px; }
 
       /* ===== Анимация нажатия: играет до конца, не обрывается по отпусканию ===== */
       @keyframes pillPress {
@@ -903,7 +903,10 @@
 
         function selectGroup(key) {
           localStorage.setItem(STORAGE_KEY, key);
-          document.querySelectorAll("#groupSlider .group-pill").forEach((el) => el.classList.toggle("active", el.dataset.key === key));
+          const slider = document.getElementById("groupSlider");
+          slider?.querySelectorAll(".group-pill").forEach((el) => el.classList.toggle("active", el.dataset.key === key));
+          const activeBtn = slider?.querySelector(".group-pill.active");
+          if (activeBtn) centerPillInSlider(slider, activeBtn, true);
           renderSubgroupSlider();
           renderTodayLessons();
         }
