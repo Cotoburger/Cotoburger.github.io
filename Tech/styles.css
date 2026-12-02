@@ -1359,6 +1359,8 @@ box-shadow: inset 0 0 0 1px #0000001a;
   display: flex;
   justify-content: center;
   align-items: center;
+  width: 100%;
+  box-sizing: border-box;
 }
 .group-slider-empty a { color: inherit; text-decoration: underline; }
 
