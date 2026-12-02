@@ -73,6 +73,10 @@
         -webkit-user-select: none;
         -ms-user-select: none;
         -webkit-touch-callout: none;
+        /* Запас по краям, чтобы пилюля при нажатии (scale 1.04) не обрезалась
+           границей скролл-контейнера. Отрицательные margin сохраняют раскладку. */
+        padding: 0.3rem 0.65rem 0.4rem;
+        margin: 0 -0.65rem -0.35rem;
       }
       #groupSlider.dragging {
         cursor: grabbing;
@@ -786,6 +790,19 @@
           for (let el = slider.parentElement; el && el !== document.body; el = el.parentElement) {
             if (el.scrollLeft) el.scrollLeft = 0;
           }
+          updateGroupSliderFades();
+        }
+
+        // Краевое затухание ленты групп: показываем его только с той стороны,
+        // где действительно остались скрытые пилюли. Так первая кнопка у левого края
+        // и последняя у правого не затемняются градиентом.
+        function updateGroupSliderFades() {
+          const slider = document.getElementById("groupSlider");
+          if (!slider) return;
+          const maxScroll = slider.scrollWidth - slider.clientWidth;
+          const hasOverflow = maxScroll > 1;
+          slider.classList.toggle("can-scroll-left", hasOverflow && slider.scrollLeft > 1);
+          slider.classList.toggle("can-scroll-right", hasOverflow && slider.scrollLeft < maxScroll - 1);
         }
 
         function renderGroupSlider(errorMessage) {
@@ -799,6 +816,7 @@
             </div>`;
             const retryBtn = document.getElementById("groupSliderRetry");
             if (retryBtn) retryBtn.addEventListener("click", () => initGroupSchedule());
+            updateGroupSliderFades();
             return;
           }
           const selected = localStorage.getItem(STORAGE_KEY);
@@ -837,6 +855,7 @@
           });
           const activeBtn = slider.querySelector(".group-pill.active");
           if (activeBtn && !keepSliderScroll) centerPillInSlider(slider, activeBtn, false);
+          updateGroupSliderFades();
           renderSubgroupSlider();
         }
 
@@ -1296,6 +1315,17 @@
           window.addEventListener("pointermove", onPointerMove, { passive: false });
           window.addEventListener("pointerup", onPointerUp);
           window.addEventListener("pointercancel", onPointerUp);
+
+          // Обновляем краевое затухание при скролле колесом/свайпом и при изменении размеров
+          groupSlider.addEventListener("scroll", updateGroupSliderFades, { passive: true });
+          window.addEventListener("resize", updateGroupSliderFades);
+          if (typeof ResizeObserver === "function") {
+            new ResizeObserver(updateGroupSliderFades).observe(groupSlider);
+          }
+          if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(updateGroupSliderFades).catch(() => {});
+          }
+          updateGroupSliderFades();
 
           // Перехватываем click после перетаскивания (capture, чтобы сработало раньше обработчика кнопки)
           groupSlider.addEventListener("click", (e) => {
