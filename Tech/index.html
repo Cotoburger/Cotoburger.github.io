@@ -81,6 +81,38 @@
         cursor: inherit;
       }
 
+      /* ===== Избранные группы: звёздочка только у выбранной группы ===== */
+      #groupSlider .group-pill {
+        display: inline-flex;
+        align-items: center;
+      }
+      #groupSlider .group-pill-name { pointer-events: none; }
+      .group-pill-star {
+        cursor: pointer;
+        font-size: 1rem;
+        line-height: 1;
+        /* Скрыта у невыбранных групп; у выбранной плавно раскрывается */
+        max-width: 0;
+        margin-left: 0;
+        padding: 0.2rem 0;
+        overflow: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transition: max-width 0.25s ease, margin-left 0.25s ease, padding 0.25s ease,
+                    opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
+      }
+      #groupSlider .group-pill.active .group-pill-star {
+        max-width: 1.6rem;
+        margin-left: 0.4rem;
+        padding: 0.2rem 0.15rem;
+        opacity: 0.5;
+        pointer-events: auto;
+      }
+      #groupSlider .group-pill.active .group-pill-star:hover { opacity: 0.95; transform: scale(1.2); }
+      #groupSlider .group-pill.active.is-fav .group-pill-star { opacity: 1; color: #f5b301; }
+      /* У невыбранных избранных звёздочки нет — их видно по золотой обводке */
+      #groupSlider .group-pill.is-fav { border-color: rgba(245, 179, 1, 0.6); }
+
       /* ===== Анимация нажатия: играет до конца, не обрывается по отпусканию ===== */
       @keyframes pillPress {
         0%   { transform: scale(1); }
@@ -759,20 +791,86 @@
             return;
           }
           const selected = localStorage.getItem(STORAGE_KEY);
+          const favs = getFavGroups();
           slider.innerHTML = "";
-          groupsIndex.forEach((g) => {
+          // Избранные — в начало ленты (в порядке добавления), остальные следом
+          const ordered = [
+            ...favs.map((k) => groupsIndex.find((g) => g.key === k)).filter(Boolean),
+            ...groupsIndex.filter((g) => !favs.includes(g.key)),
+          ];
+          ordered.forEach((g) => {
+            const isFav = favs.includes(g.key);
             const btn = document.createElement("button");
             btn.type = "button";
-            btn.className = "group-pill";
+            btn.className = "group-pill" + (isFav ? " is-fav" : "");
             btn.dataset.key = g.key;
-            btn.textContent = g.name;
+            const label = document.createElement("span");
+            label.className = "group-pill-name";
+            label.textContent = g.name;
+            const star = document.createElement("span");
+            star.className = "group-pill-star";
+            star.setAttribute("role", "button");
+            star.setAttribute("aria-label", isFav ? "Убрать из избранного" : "Добавить в избранное");
+            star.textContent = isFav ? "\u2605" : "\u2606";
+            btn.append(label, star);
             if (g.key === selected) btn.classList.add("active");
-            btn.addEventListener("click", () => selectGroup(g.key));
+            btn.addEventListener("click", (e) => {
+              if (e.target.closest(".group-pill-star")) {
+                e.stopPropagation();
+                toggleFavGroup(g.key);
+                return;
+              }
+              selectGroup(g.key);
+            });
             slider.appendChild(btn);
           });
           const activeBtn = slider.querySelector(".group-pill.active");
-          if (activeBtn) activeBtn.scrollIntoView({ inline: "center", block: "nearest" });
+          if (activeBtn && !keepSliderScroll) activeBtn.scrollIntoView({ inline: "center", block: "nearest" });
           renderSubgroupSlider();
+        }
+
+        // ===== Избранные группы =====
+        const FAV_KEY = "koop41-favorite-groups";
+        function getFavGroups() {
+          try {
+            const v = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+            return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+          } catch (e) { return []; }
+        }
+        let keepSliderScroll = false;
+        function toggleFavGroup(key) {
+          const slider = document.getElementById("groupSlider");
+          const favs = getFavGroups();
+          const i = favs.indexOf(key);
+          if (i >= 0) favs.splice(i, 1); else favs.push(key);
+          try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch (e) {}
+          if (!slider) { renderGroupSlider(); return; }
+
+          // Запоминаем, где пилюли стояли до перестановки, и позицию прокрутки ленты
+          const prevScroll = slider.scrollLeft;
+          const before = new Map(Array.from(slider.querySelectorAll(".group-pill[data-key]")).map((el) => [el.dataset.key, el.offsetLeft]));
+
+          keepSliderScroll = true;
+          try { renderGroupSlider(); } finally { keepSliderScroll = false; }
+          slider.scrollLeft = prevScroll;
+
+          const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          const pills = Array.from(slider.querySelectorAll(".group-pill[data-key]"));
+          if (!reduceMotion) {
+            // Пилюли плавно «переезжают» на новые места вместо прыжка
+            pills.forEach((el) => {
+              if (!before.has(el.dataset.key) || typeof el.animate !== "function") return;
+              const dx = before.get(el.dataset.key) - el.offsetLeft;
+              if (Math.abs(dx) < 1) return;
+              el.animate(
+                [{ transform: `translateX(${dx}px)` }, { transform: "translateX(0)" }],
+                { duration: 380, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+              );
+            });
+          }
+          // Группа, у которой нажали звёздочку, остаётся на виду там, куда переехала
+          const moved = pills.find((el) => el.dataset.key === key);
+          if (moved) moved.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", inline: "center", block: "nearest" });
         }
 
         function selectGroup(key) {
@@ -1106,6 +1204,7 @@
         // Делегирование: работает и для динамически созданных кнопок.
         const PILL_PRESS_SELECTOR = ".group-pill, .group-slider-retry";
         document.addEventListener("pointerdown", (e) => {
+          if (e.target && e.target.closest && e.target.closest(".group-pill-star")) return;
           const pill = e.target && e.target.closest && e.target.closest(PILL_PRESS_SELECTOR);
           if (!pill) return;
           // ПКМ мышью не считаем «нажатием» — она у нас для drag-скролла
