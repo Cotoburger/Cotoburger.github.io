@@ -6,3 +6,5 @@ varya_monitor.db
 session.session
 .gitignore
 session.session-journal
+__pycache__/
+*.pyc

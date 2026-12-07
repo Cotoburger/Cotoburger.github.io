@@ -1,6 +1,6 @@
 name: Update schedule sheet ID
 
-# Раз в ~20 минут:
+# Раз в 12 часов (и вручную через workflow_dispatch):
 #  1) заходит на koop41.ru/schedule, достаёт ID Google-таблицы "Очная форма"
 #     и, если он изменился, коммитит его в Tech/sheet-id.json;
 #  2) скачивает саму таблицу, смотрит на объединённые ячейки и коммитит в
@@ -193,8 +193,38 @@ jobs:
 
       - name: Commit if changed
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add Tech/sheet-id.json
           if [ -f Tech/subgroup-hints.json ]; then git add Tech/subgroup-hints.json; fi
-          git diff --cached --quiet || (git commit -m "Update schedule sheet ID / subgroup hints" && git push)
+          if git diff --cached --quiet; then
+            echo "No schedule changes to commit"
+            exit 0
+          fi
+
+          cp Tech/sheet-id.json /tmp/sheet-id.json
+          if [ -f Tech/subgroup-hints.json ]; then cp Tech/subgroup-hints.json /tmp/subgroup-hints.json; fi
+
+          for i in 1 2 3 4; do
+            cp /tmp/sheet-id.json Tech/sheet-id.json
+            if [ -f /tmp/subgroup-hints.json ]; then cp /tmp/subgroup-hints.json Tech/subgroup-hints.json; fi
+            git add Tech/sheet-id.json
+            if [ -f Tech/subgroup-hints.json ]; then git add Tech/subgroup-hints.json; fi
+            git diff --cached --quiet -- Tech/sheet-id.json Tech/subgroup-hints.json && { echo "No schedule changes to commit"; exit 0; }
+            git commit -m "Update schedule sheet ID / subgroup hints" || true
+
+            if git push; then
+              exit 0
+            fi
+
+            echo "Push failed, attempt $i/4 - syncing with remote..." >&2
+            git reset --hard "origin/${GITHUB_REF_NAME:-main}" 2>/dev/null || true
+            git fetch origin
+            git reset --hard "origin/${GITHUB_REF_NAME:-main}"
+            sleep 2
+          done
+
+          echo "Failed to push after 4 attempts" >&2
+          exit 1
