@@ -1,7 +1,8 @@
 {
   "id": "1KLvpx5VMhq-jmj0A_WWLprCxtXRlu9ru",
   "ids": [
-    "1KLvpx5VMhq-jmj0A_WWLprCxtXRlu9ru"
+    "1KLvpx5VMhq-jmj0A_WWLprCxtXRlu9ru",
+    "1FsfcKg035iuJ-dmy8QHgEryYbAk3rh9A"
   ],
   "sheets": [
     {
@@ -9,7 +10,13 @@
       "label": "07-12 декабря 2026 Внесены изменения от 10 декабря",
       "from": "2026-12-07",
       "to": "2026-12-12"
+    },
+    {
+      "id": "1FsfcKg035iuJ-dmy8QHgEryYbAk3rh9A",
+      "label": "14-19 декабря 2026",
+      "from": "2026-12-14",
+      "to": "2026-12-19"
     }
   ],
-  "updatedAt": "2026-12-11T05:32:07+00:00"
+  "updatedAt": "2026-12-12T05:27:50+00:00"
 }
