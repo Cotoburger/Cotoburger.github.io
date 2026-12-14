@@ -1,22 +1,15 @@
 {
-  "id": "1FsfcKg035iuJ-dmy8QHgEryYbAk3rh9A",
+  "id": "1oQ6f3XR4GBMhLa5_3LBppB-qHzKMFnSo",
   "ids": [
-    "1KLvpx5VMhq-jmj0A_WWLprCxtXRlu9ru",
-    "1FsfcKg035iuJ-dmy8QHgEryYbAk3rh9A"
+    "1oQ6f3XR4GBMhLa5_3LBppB-qHzKMFnSo"
   ],
   "sheets": [
     {
-      "id": "1KLvpx5VMhq-jmj0A_WWLprCxtXRlu9ru",
-      "label": "07-12 декабря 2026 Внесены изменения от 10 декабря",
-      "from": "2026-12-07",
-      "to": "2026-12-12"
-    },
-    {
-      "id": "1FsfcKg035iuJ-dmy8QHgEryYbAk3rh9A",
-      "label": "14-19 декабря 2026",
+      "id": "1oQ6f3XR4GBMhLa5_3LBppB-qHzKMFnSo",
+      "label": "14-19 декабря 2026 Внесены изменения от 13 декабря",
       "from": "2026-12-14",
       "to": "2026-12-19"
     }
   ],
-  "updatedAt": "2026-12-13T04:04:02+00:00"
+  "updatedAt": "2026-12-14T03:30:07+00:00"
 }
