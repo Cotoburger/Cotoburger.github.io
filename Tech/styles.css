@@ -1402,17 +1402,26 @@ body.night-mode .group-pill.active {
   gap: var(--card-gap);
 }
 
+/* Карточки пар не сжимаются, пока контейнер плавно меняет высоту:
+   иначе при появлении новых пар flex-shrink сплющивает и «дёргает» их вверх. */
+.today-lessons-container > * {
+  flex-shrink: 0;
+}
+
 /* Во время плавного изменения высоты обрезаем содержимое по вертикали,
    но оставляем запас (padding), чтобы тени и «выскок» карточек не обрезались.
    Отрицательный margin компенсирует padding — раскладка не сдвигается. */
-.today-lessons-container.lessons-height-animating {
+/* Префикс .tech-layout повышает специфичность: иначе правила ширины/отступов
+   карточек ниже по файлу перебивают box-sizing и отрицательные margin-block,
+   и во время анимации высоты карточки пар сдвигаются вниз, а потом «прыгают» вверх. */
+.tech-layout .today-lessons-container.lessons-height-animating {
   overflow: hidden;
   box-sizing: content-box;
   padding-block: 1.5rem;
   margin-block: -1.5rem;
 }
 @supports (overflow: clip) {
-  .today-lessons-container.lessons-height-animating {
+  .tech-layout .today-lessons-container.lessons-height-animating {
     overflow-x: visible;
     overflow-y: clip;
   }
@@ -1800,20 +1809,16 @@ body.night-mode .lesson-card-full {
     margin-left: 0;
   }
 
-  /* Когда в правой колонке 4+ пары и она ниже левой (например, из-за карточки
-     дня рождения), распределяем свободное место между карточками — низ колонок
-     остаётся выровненным, а зазоры растут умеренно. При 5 парах без дня рождения
-     правая колонка обычно выше левой, поэтому зазоры не меняются. */
-  .tech-col-right > .today-lessons-container:has(> .lesson-card:nth-child(4)) {
+  /* «Сегодня пар нет» / «На сегодня пар больше нет»: заглушка заполняет
+     оставшуюся высоту правой колонки, чтобы её низ совпадал с низом левой. */
+  .tech-col-right > .today-lessons-container:has(> .no-lessons-today:only-child) {
     flex: 1 1 auto;
-    justify-content: space-between;
+    display: flex;
+    flex-direction: column;
   }
 
-  /* 3 пары без дня рождения: свободного места немного (~150px), растягиваем
-     зазоры на ~45px — колонки выравниваются и не выглядят пустыми. */
-  body:not(:has(#birthday-cards-container .birthday-card)) .tech-col-right > .today-lessons-container:has(> .lesson-card:nth-child(3)) {
+  .tech-col-right > .today-lessons-container > .no-lessons-today:only-child {
     flex: 1 1 auto;
-    justify-content: space-between;
   }
 
   /* Левая колонка: «Расписание» тянется до низа правой колонки */
