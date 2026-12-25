@@ -138,83 +138,89 @@
     <div class="day-header" id="dayOfWeek"></div>
     <div class="special-schedule-badge" id="specialScheduleBadge">без кл часа</div>
 
-    <!-- ПЕРВЫЙ КОНТЕЙНЕР: карточки смен + день рождения -->
-    <div class="container">
+    <div class="tech-layout">
+      <div class="tech-col tech-col-left">
+        <!-- ПЕРВЫЙ КОНТЕЙНЕР: карточка текущей пары + день рождения -->
+        <div class="container">
 
-      <div class="shifts-row">
-        <div class="lesson-card shift-card shift-card-1">
-          <div class="shift-number"></div>
-          <div class="lesson-header">
-            <div id="lesson1-name"></div>
-            <div id="lesson1-remaining">
-              <span class="hourglass-icon">
-                <svg width="20" height="20" viewBox="0 0 21 21" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M19 3H5C4.44772 3 4 3.44772 4 4V6.58579C4 7.11622 4.21071 7.62493 4.58579 8L8 11.4142V12.5858L4.58579 16C4.21071 16.3751 4 16.8838 4 17.4142V20C4 20.5523 4.44772 21 5 21H19C19.5523 21 20 20.5523 20 20V17.4142C20 16.8838 19.7893 16.3751 19.4142 16L16 12.5858V11.4142L19.4142 8C19.7893 7.62493 20 7.11622 20 6.58579V4C20 3.44772 19.5523 3 19 3ZM18 6H6V5H18V6ZM12 11V13L15.4142 16.4142C15.7893 16.7893 16 17.298 16 17.8284V19H8V17.8284C8 17.298 8.21071 16.7893 8.58579 16.4142L12 13V11Z" fill="currentColor"/>
-                </svg>
-              </span>
-              <span class="remaining-text"></span>
+          <div class="shifts-row">
+            <div class="lesson-card shift-card shift-card-1">
+              <div class="shift-number"></div>
+              <div class="lesson-header">
+                <div id="lesson1-name"></div>
+                <div id="lesson1-remaining">
+                  <span class="hourglass-icon">
+                    <svg width="20" height="20" viewBox="0 0 21 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M19 3H5C4.44772 3 4 3.44772 4 4V6.58579C4 7.11622 4.21071 7.62493 4.58579 8L8 11.4142V12.5858L4.58579 16C4.21071 16.3751 4 16.8838 4 17.4142V20C4 20.5523 4.44772 21 5 21H19C19.5523 21 20 20.5523 20 20V17.4142C20 16.8838 19.7893 16.3751 19.4142 16L16 12.5858V11.4142L19.4142 8C19.7893 7.62493 20 7.11622 20 6.58579V4C20 3.44772 19.5523 3 19 3ZM18 6H6V5H18V6ZM12 11V13L15.4142 16.4142C15.7893 16.7893 16 17.298 16 17.8284V19H8V17.8284C8 17.298 8.21071 16.7893 8.58579 16.4142L12 13V11Z" fill="currentColor"/>
+                    </svg>
+                  </span>
+                  <span class="remaining-text"></span>
+                </div>
+              </div>
+              <div class="progress-time-labels">
+                <span id="lesson1-start-time"></span>
+                <span id="lesson1-end-time"></span>
+              </div>
+              <div class="progress-bar">
+                <div id="lesson1-progress"></div>
+              </div>
             </div>
           </div>
-          <div class="progress-time-labels">
-            <span id="lesson1-start-time"></span>
-            <span id="lesson1-end-time"></span>
-          </div>
-          <div class="progress-bar">
-            <div id="lesson1-progress"></div>
-          </div>
+
+          <div id="birthday-cards-container"></div>
         </div>
-      </div>
 
-      <div id="birthday-cards-container"></div>
-    </div>
-
-    <!-- НОВЫЙ КОНТЕЙНЕР: выбор группы (слайдер) + подгруппы + пары на сегодня для этой группы -->
-    <div class="container group-schedule-container">
-      <div class="lesson-card-full group-picker-card">
-        <div class="schedule-header-container">
-          <div class="schedule-header">Моя группа</div>
-        </div>
-        <div class="group-slider" id="groupSlider">
-          <div class="group-slider-loading" id="groupSliderLoading" role="status" aria-live="polite">
-            <div class="schedule-loading-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-          </div>
-        </div>
-        <div class="group-slider subgroup-slider" id="subgroupSlider"></div>
-      </div>
-
-      <div class="lesson-card-full day-picker-card" id="dayPickerCard" hidden>
-        <div class="day-picker-row">
-          <button id="dayPickPrev" class="day-picker-btn" type="button" aria-label="Предыдущий день">&#8249;</button>
-          <div id="dayPickLabel" class="day-picker-label">Сегодня</div>
-          <button id="dayPickNext" class="day-picker-btn" type="button" aria-label="Следующий день">&#8250;</button>
-        </div>
-      </div>
-
-      <div id="todayLessonsContainer" class="today-lessons-container"></div>
-    </div>
-
-    <!-- ВТОРОЙ КОНТЕЙНЕР: расписание слева + меню справа на 16:9 -->
-    <div class="container bottom-container">
-      <div class="lesson-card-full">
-        <div class="schedule-box">
-          
+        <!-- ВЫБОР ГРУППЫ: слайдер групп + подгруппы -->
+        <div class="lesson-card-full group-picker-card">
           <div class="schedule-header-container">
-            <div class="schedule-header">Расписание</div>
-            <button class="open-full-schedule" type="button" title="Open full schedule">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="1" y="1" rx="7" width="18" height="18" stroke="currentColor" stroke-width="2"/>
-                <path d="M13.14 7.55L6.08 15.49C5.77 15.84 5.24 15.87 4.88 15.56C4.53 15.24 4.5 14.71 4.81 14.36L11.87 6.42L7.13 6.7C6.66 6.73 6.26 6.37 6.23 5.9C6.21 5.42 6.56 5.03 7.03 5L13.82 4.6C14.3 4.57 14.69 4.92 14.72 5.4L15.12 12.19C15.15 12.66 14.8 13.06 14.32 13.09C13.84 13.11 13.45 12.76 13.42 12.29L13.14 7.55Z" fill="currentColor"/>
-              </svg>
-            </button>
+            <div class="schedule-header">Моя группа</div>
           </div>
-
-          <div class="full-schedule-container">
-            <div class="shift-schedule">
-              <div id="shift1-full"></div>
+          <div class="group-slider" id="groupSlider">
+            <div class="group-slider-loading" id="groupSliderLoading" role="status" aria-live="polite">
+              <div class="schedule-loading-dots" aria-hidden="true"><span></span><span></span><span></span></div>
             </div>
           </div>
-          
+          <div class="group-slider subgroup-slider" id="subgroupSlider"></div>
         </div>
+
+        <!-- РАСПИСАНИЕ ЗВОНКОВ: под выбором группы -->
+        <div class="container bottom-container">
+          <div class="lesson-card-full">
+            <div class="schedule-box">
+              
+              <div class="schedule-header-container">
+                <div class="schedule-header">Расписание</div>
+                <button class="open-full-schedule" type="button" title="Open full schedule">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="1" y="1" rx="7" width="18" height="18" stroke="currentColor" stroke-width="2"/>
+                    <path d="M13.14 7.55L6.08 15.49C5.77 15.84 5.24 15.87 4.88 15.56C4.53 15.24 4.5 14.71 4.81 14.36L11.87 6.42L7.13 6.7C6.66 6.73 6.26 6.37 6.23 5.9C6.21 5.42 6.56 5.03 7.03 5L13.82 4.6C14.3 4.57 14.69 4.92 14.72 5.4L15.12 12.19C15.15 12.66 14.8 13.06 14.32 13.09C13.84 13.11 13.45 12.76 13.42 12.29L13.14 7.55Z" fill="currentColor"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="full-schedule-container">
+                <div class="shift-schedule">
+                  <div id="shift1-full"></div>
+                </div>
+              </div>
+              
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tech-col tech-col-right">
+        <!-- ДЕНЬ: стрелки и выбранный день -->
+        <div class="lesson-card-full day-picker-card" id="dayPickerCard" hidden>
+          <div class="day-picker-row">
+            <button id="dayPickPrev" class="day-picker-btn" type="button" aria-label="Предыдущий день">&#8249;</button>
+            <div id="dayPickLabel" class="day-picker-label">Сегодня</div>
+            <button id="dayPickNext" class="day-picker-btn" type="button" aria-label="Следующий день">&#8250;</button>
+          </div>
+        </div>
+
+        <!-- ПАРЫ НА ВЫБРАННЫЙ ДЕНЬ -->
+        <div id="todayLessonsContainer" class="today-lessons-container"></div>
       </div>
     </div>
 

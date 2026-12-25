@@ -1692,3 +1692,177 @@ body.night-mode .lesson-card-full {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+
+/* ===================================================
+   ДВУХКОЛОНОЧНАЯ РАСКЛАДКА В АЛЬБОМНОЙ ОРИЕНТАЦИИ
+   (iPad / ПК и другие широкие экраны)
+   Слева: статус, «Моя группа», расписание звонков.
+   Справа: выбор дня (стрелочки) и пары на выбранный день.
+   =================================================== */
+.tech-layout,
+.tech-col {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.tech-layout {
+  flex: 1 0 auto;
+}
+
+/* На мобильных/портрете колонки — обычные вертикальные стопки,
+   а карточки получают те же отступы и ширину, что были внутри
+   общего контейнера «Моя группа + день + пары». */
+.tech-layout .group-picker-card,
+.tech-layout .day-picker-card,
+.tech-layout .today-lessons-container {
+  box-sizing: border-box;
+  width: calc(93% - 0.625rem);
+  max-width: none;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: var(--card-gap);
+}
+
+@media (min-width: 37.5625rem) {
+  .tech-layout .group-picker-card,
+  .tech-layout .day-picker-card,
+  .tech-layout .today-lessons-container {
+    width: 55%;
+    min-width: 30.125rem;
+    max-width: 60rem;
+  }
+}
+
+@media (min-aspect-ratio: 4/3) {
+  .tech-layout .group-picker-card,
+  .tech-layout .day-picker-card,
+  .tech-layout .today-lessons-container {
+    width: 90%;
+    min-width: 0;
+    max-width: 80rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 37.5rem) {
+  .tech-layout .group-picker-card,
+  .tech-layout .day-picker-card,
+  .tech-layout .today-lessons-container {
+    width: calc(90% - 1.25rem);
+    min-width: 0;
+    max-width: calc(62.5rem - 1.25rem);
+  }
+}
+
+@media (orientation: landscape) and (min-width: 56rem) and (min-height: 28rem) {
+  html {
+    font-size: clamp(1rem, 0.85vw + 0.25vh, 1.125rem);
+  }
+
+  .tech-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--card-gap);
+    align-items: stretch;
+    width: min(92%, 68rem);
+    margin: 0 auto var(--card-gap);
+    z-index: 2;
+    transform: translateZ(0);
+  }
+
+  .tech-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--card-gap);
+    min-width: 0;
+  }
+
+  .tech-layout .container {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tech-col > .group-picker-card,
+  .tech-col > .day-picker-card,
+  .tech-col > .today-lessons-container {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin-top: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+  }
+
+  /* Когда в правой колонке 4+ пары и она ниже левой (например, из-за карточки
+     дня рождения), распределяем свободное место между карточками — низ колонок
+     остаётся выровненным, а зазоры растут умеренно. При 5 парах без дня рождения
+     правая колонка обычно выше левой, поэтому зазоры не меняются. */
+  .tech-col-right > .today-lessons-container:has(> .lesson-card:nth-child(4)) {
+    flex: 1 1 auto;
+    justify-content: space-between;
+  }
+
+  /* 3 пары без дня рождения: свободного места немного (~150px), растягиваем
+     зазоры на ~45px — колонки выравниваются и не выглядят пустыми. */
+  body:not(:has(#birthday-cards-container .birthday-card)) .tech-col-right > .today-lessons-container:has(> .lesson-card:nth-child(3)) {
+    flex: 1 1 auto;
+    justify-content: space-between;
+  }
+
+  /* Левая колонка: «Расписание» тянется до низа правой колонки */
+  .tech-col-left > .bottom-container {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+  }
+
+  .tech-layout .bottom-container > .lesson-card-full {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .tech-layout .schedule-box {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .tech-layout .full-schedule-container {
+    flex: 1 1 auto;
+    align-items: stretch;
+    min-height: 0;
+  }
+
+  .tech-layout .shift-schedule {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .tech-layout #shift1-full {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    margin-left: 0.3rem;
+    margin-right: 0.3rem;
+  }
+
+  /* В состоянии «До пары» / «Нет пар» бейдж остатка скрыт, но раньше занимал
+     min-width и сжимал заголовок — из-за этого «До пары: 3 ч 35 мин» переносилось. */
+  .tech-layout .shift-card.collapsed #lesson1-remaining {
+    display: none;
+  }
+}
