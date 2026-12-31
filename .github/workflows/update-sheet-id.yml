@@ -21,6 +21,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Fetch current sheet ID from koop41.ru
+        id: fetch_sheet
         shell: python3 {0}
         env:
           # Путь рядом с index.html (сайт лежит в папке Tech/)
@@ -146,6 +147,12 @@ jobs:
           page = fetch_page()
           entries = find_sheet_entries(page)
           if not entries:
+              if "информация будет опубликована дополнительно" in norm_text(page).casefold():
+                  print("Расписание ещё не опубликовано: оставляем последние ID и подсказки подгрупп без изменений.")
+                  if os.environ.get("GITHUB_OUTPUT"):
+                      with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                          output.write("skip_update=true\n")
+                  sys.exit(0)
               sys.exit("Не нашёл ссылку 'Очная форма' на koop41.ru/schedule — возможно, изменилась вёрстка страницы")
 
           primary_id = pick_primary(entries)
@@ -176,15 +183,18 @@ jobs:
               print("Новые ID:", ids, "(был:", old_ids, ") primary:", primary_id)
 
       - uses: actions/setup-python@v5
+        if: steps.fetch_sheet.outputs.skip_update != 'true'
         with:
           python-version: "3.12"
 
       - name: Install parser deps
+        if: steps.fetch_sheet.outputs.skip_update != 'true'
         run: pip install openpyxl xlrd
 
       # Если таблицу не удалось скачать или разобрать — шаг не роняет весь job:
       # сайт продолжит работать, просто без точной подсказки по подгруппам.
       - name: Build subgroup hints from merged cells
+        if: steps.fetch_sheet.outputs.skip_update != 'true'
         continue-on-error: true
         env:
           SHEET_ID_PATH: Tech/sheet-id.json
@@ -192,6 +202,7 @@ jobs:
         run: python .github/scripts/build_subgroup_hints.py
 
       - name: Commit if changed
+        if: steps.fetch_sheet.outputs.skip_update != 'true'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
